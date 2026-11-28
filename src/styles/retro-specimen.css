@@ -1,0 +1,580 @@
+/* ==========================================================================
+   WUNDERDAISY SPECIMEN VIEWER // DOTCOM-ERA RETRO-FUTURIST CHROME
+   Tactile 1999-2001 scientific web-terminal styling juxtaposing crisp
+   beveled UI chrome with a clean, neutral 3D botanical-studio viewport.
+   ========================================================================== */
+
+:root {
+  --chrome-bg: #d4dce0;
+  --chrome-panel: #dfe6ea;
+  --chrome-well: #c5cfd6;
+  --chrome-border-dark: #4f606b;
+  --chrome-border-darker: #273740;
+  --chrome-highlight: #ffffff;
+  --chrome-shadow: #7a8a94;
+
+  --header-deep: #0b2f3d;
+  --header-mid: #144f62;
+  --header-bright: #1f7079;
+
+  --lcd-bg: #0c1f26;
+  --lcd-text: #7ef7b2;
+  --lcd-dim: #4aa888;
+  --accent-amber: #e6a82e;
+  --accent-teal: #15626d;
+  --text-main: #152128;
+  --text-muted: #425560;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: Verdana, Tahoma, Geneva, Arial, sans-serif;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--text-main);
+  /* Subtle dotcom-era scientific graph/dither desktop pattern */
+  background-color: #adb9c0;
+  background-image:
+    radial-gradient(rgba(18, 52, 66, 0.16) 1px, transparent 1px),
+    linear-gradient(180deg, #b8c4cb 0%, #9eabB3 100%);
+  background-size: 12px 12px, 100% 100%;
+}
+
+/* Main framed terminal shell */
+.retro-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 8px;
+  gap: 6px;
+}
+
+/* Classic dotcom-era top portal header bar */
+.retro-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  background: linear-gradient(90deg, var(--header-deep) 0%, var(--header-mid) 56%, var(--header-bright) 100%);
+  border-top: 2px solid #4fa1ad;
+  border-left: 2px solid #3c8694;
+  border-right: 2px solid #061b24;
+  border-bottom: 2px solid #061b24;
+  color: #edf7f9;
+  flex-shrink: 0;
+}
+
+.banner-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.banner-led {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #d6ffcb 0%, #59e368 48%, #1d8a34 100%);
+  border: 1px solid #092e15;
+  box-shadow: 0 0 6px rgba(104, 244, 128, 0.75);
+  flex-shrink: 0;
+}
+
+.banner-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.banner-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ffffff;
+  text-shadow: 1px 1px 0 #071e28;
+}
+
+.banner-subtitle {
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: #a9dce3;
+}
+
+.banner-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 10px;
+}
+
+.banner-pill {
+  padding: 2px 7px;
+  background: rgba(6, 28, 38, 0.65);
+  border-top: 1px solid #071820;
+  border-left: 1px solid #071820;
+  border-right: 1px solid #448f9b;
+  border-bottom: 1px solid #448f9b;
+  color: #c5eef2;
+  white-space: nowrap;
+}
+
+.banner-pill strong {
+  color: #82f5b4;
+  font-weight: 700;
+}
+
+/* Two-column main workspace */
+.retro-workspace {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  gap: 8px;
+}
+
+/* Outset beveled panel surface */
+.bevel-panel {
+  background: var(--chrome-panel);
+  border-top: 2px solid var(--chrome-highlight);
+  border-left: 2px solid var(--chrome-highlight);
+  border-right: 2px solid var(--chrome-border-dark);
+  border-bottom: 2px solid var(--chrome-border-dark);
+  box-shadow: 1px 1px 0 var(--chrome-border-darker);
+}
+
+/* ==========================================================================
+   LEFT COLUMN: 3D BOTANICAL STUDIO VIEWPORT FRAME
+   ========================================================================== */
+.viewport-column {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  padding: 5px;
+  gap: 5px;
+}
+
+.viewport-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px 6px;
+  background: var(--chrome-bg);
+  border-top: 1px solid var(--chrome-highlight);
+  border-left: 1px solid var(--chrome-highlight);
+  border-right: 1px solid var(--chrome-shadow);
+  border-bottom: 1px solid var(--chrome-shadow);
+}
+
+.lcd-readout {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 9px;
+  background: var(--lcd-bg);
+  border-top: 2px solid #050f14;
+  border-left: 2px solid #050f14;
+  border-right: 2px solid #59727d;
+  border-bottom: 2px solid #59727d;
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 11px;
+  color: var(--lcd-text);
+  letter-spacing: 0.08em;
+}
+
+.lcd-label {
+  color: var(--lcd-dim);
+  font-size: 10px;
+}
+
+.camera-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.camera-bar-label {
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-right: 3px;
+  letter-spacing: 0.05em;
+}
+
+/* Classic tactile 3D beveled dotcom buttons */
+.retro-btn {
+  appearance: none;
+  font-family: Verdana, Tahoma, Geneva, sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--text-main);
+  background: linear-gradient(180deg, #eff3f5 0%, #cfd8dd 100%);
+  border-top: 2px solid var(--chrome-highlight);
+  border-left: 2px solid var(--chrome-highlight);
+  border-right: 2px solid var(--chrome-border-dark);
+  border-bottom: 2px solid var(--chrome-border-dark);
+  padding: 3px 8px;
+  cursor: pointer;
+  user-select: none;
+  text-transform: uppercase;
+}
+
+.retro-btn:hover {
+  background: linear-gradient(180deg, #f8fbfc 0%, #dae3e8 100%);
+}
+
+.retro-btn:active,
+.retro-btn.is-active {
+  background: linear-gradient(180deg, #b8c6ce 0%, #cdd8de 100%);
+  border-top: 2px solid var(--chrome-border-dark);
+  border-left: 2px solid var(--chrome-border-dark);
+  border-right: 2px solid var(--chrome-highlight);
+  border-bottom: 2px solid var(--chrome-highlight);
+  padding: 4px 7px 2px 9px;
+}
+
+/* Recessed viewport canvas well */
+.viewport-frame {
+  position: relative;
+  flex: 1;
+  min-height: 220px;
+  border-top: 2px solid var(--chrome-border-dark);
+  border-left: 2px solid var(--chrome-border-dark);
+  border-right: 2px solid var(--chrome-highlight);
+  border-bottom: 2px solid var(--chrome-highlight);
+  background: #eae8df;
+  overflow: hidden;
+}
+
+.specimen-canvas-host {
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.specimen-canvas-host:active {
+  cursor: grabbing;
+}
+
+/* Subtle non-intrusive studio corner plate mark */
+.studio-plate-tag {
+  position: absolute;
+  left: 8px;
+  bottom: 7px;
+  pointer-events: none;
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 9px;
+  letter-spacing: 0.07em;
+  color: rgba(45, 58, 52, 0.62);
+  background: rgba(244, 243, 236, 0.72);
+  padding: 2px 6px;
+  border: 1px solid rgba(79, 96, 107, 0.25);
+}
+
+/* Bottom telemetry status bar */
+.telemetry-bar {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.telemetry-cell {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  background: var(--chrome-bg);
+  border-top: 1px solid var(--chrome-shadow);
+  border-left: 1px solid var(--chrome-shadow);
+  border-right: 1px solid var(--chrome-highlight);
+  border-bottom: 1px solid var(--chrome-highlight);
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 10px;
+  color: var(--text-main);
+  white-space: nowrap;
+}
+
+.telemetry-cell .k {
+  color: var(--text-muted);
+}
+
+.telemetry-cell .v {
+  font-weight: 700;
+  color: #0e4351;
+}
+
+.telemetry-hint {
+  margin-left: auto;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   RIGHT COLUMN: PHENOTYPE CONTROL PANEL
+   ========================================================================== */
+.control-column {
+  display: flex;
+  flex-direction: column;
+  width: 318px;
+  flex-shrink: 0;
+  padding: 5px;
+  gap: 6px;
+  overflow: hidden;
+}
+
+.panel-subbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px;
+  background: linear-gradient(90deg, #1b5263 0%, #2d6f7a 100%);
+  border-top: 1px solid #60a9b3;
+  border-left: 1px solid #4c95a0;
+  border-right: 1px solid #0d2e38;
+  border-bottom: 1px solid #0d2e38;
+  color: #f0f9fa;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.panel-subbar-tag {
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 9px;
+  color: #9bf5c4;
+}
+
+.traits-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+/* Grooved dotcom fieldset card per trait */
+.trait-box {
+  margin: 0;
+  padding: 6px 7px 7px;
+  background: #e5ebee;
+  border-top: 1px solid var(--chrome-shadow);
+  border-left: 1px solid var(--chrome-shadow);
+  border-right: 1px solid var(--chrome-highlight);
+  border-bottom: 1px solid var(--chrome-highlight);
+}
+
+.trait-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 5px;
+  padding-bottom: 3px;
+  border-bottom: 1px dotted #9aa9b2;
+}
+
+.trait-name {
+  font-weight: 700;
+  font-size: 11px;
+  color: #0f3845;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.trait-botanical {
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 9px;
+  color: var(--text-muted);
+}
+
+.trait-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+
+.trait-option-btn {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  width: 100%;
+  padding: 5px 7px;
+  font-family: Verdana, Tahoma, Geneva, sans-serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-align: left;
+  color: #1c2c34;
+  background: linear-gradient(180deg, #f3f6f8 0%, #d4dde2 100%);
+  border-top: 2px solid var(--chrome-highlight);
+  border-left: 2px solid var(--chrome-highlight);
+  border-right: 2px solid var(--chrome-border-dark);
+  border-bottom: 2px solid var(--chrome-border-dark);
+  cursor: pointer;
+}
+
+.trait-option-btn:hover {
+  background: linear-gradient(180deg, #ffffff 0%, #dfe8ed 100%);
+}
+
+.trait-option-btn.is-selected {
+  color: #ffffff;
+  background: linear-gradient(180deg, #134a5a 0%, #1d6b77 100%);
+  border-top: 2px solid #07222b;
+  border-left: 2px solid #07222b;
+  border-right: 2px solid #74b4be;
+  border-bottom: 2px solid #74b4be;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35);
+}
+
+.option-lamp {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border: 1px solid #3d505a;
+  background: #9aa8b0;
+}
+
+.trait-option-btn.is-selected .option-lamp {
+  background: #7cf7a6;
+  border-color: #0b3a22;
+  box-shadow: 0 0 4px rgba(124, 247, 166, 0.85);
+}
+
+.color-swatch {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border: 1px solid #1b2830;
+}
+
+.color-swatch.purple {
+  background: linear-gradient(135deg, #a764e3 0%, #6825a3 100%);
+}
+
+.color-swatch.golden-yellow {
+  background: linear-gradient(135deg, #ffe05c 0%, #d88f08 100%);
+}
+
+.trait-note {
+  margin: 5px 0 0;
+  font-size: 10px;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* Control footer with Reset button & Asteraceae anatomy card */
+.control-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+  padding-top: 2px;
+}
+
+.reset-btn {
+  width: 100%;
+  padding: 7px 10px;
+  font-size: 11px;
+  letter-spacing: 0.07em;
+  background: linear-gradient(180deg, #f8efe0 0%, #e1cda8 100%);
+  color: #36250c;
+  border-top: 2px solid #fffaf0;
+  border-left: 2px solid #fffaf0;
+  border-right: 2px solid #755b30;
+  border-bottom: 2px solid #755b30;
+}
+
+.reset-btn:hover {
+  background: linear-gradient(180deg, #fff6e8 0%, #ebd8b5 100%);
+}
+
+.reset-btn:active {
+  background: linear-gradient(180deg, #d4be96 0%, #e5d2af 100%);
+  border-top: 2px solid #755b30;
+  border-left: 2px solid #755b30;
+  border-right: 2px solid #fffaf0;
+  border-bottom: 2px solid #fffaf0;
+  padding: 8px 9px 6px 11px;
+}
+
+.anatomy-ledger {
+  padding: 5px 7px;
+  background: var(--lcd-bg);
+  border-top: 2px solid #051015;
+  border-left: 2px solid #051015;
+  border-right: 2px solid #607a85;
+  border-bottom: 2px solid #607a85;
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 9.5px;
+  line-height: 1.45;
+  color: #9ed7d0;
+}
+
+.anatomy-ledger-title {
+  color: var(--accent-amber);
+  letter-spacing: 0.08em;
+  margin-bottom: 2px;
+  font-weight: 700;
+}
+
+.anatomy-ledger-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px 8px;
+}
+
+.anatomy-ledger-grid span strong {
+  color: var(--lcd-text);
+  font-weight: 400;
+}
+
+/* Responsive fallback for narrower windows */
+@media (max-width: 900px) {
+  html,
+  body,
+  #root {
+    overflow: auto;
+  }
+
+  .retro-shell {
+    height: auto;
+    min-height: 100%;
+  }
+
+  .retro-workspace {
+    flex-direction: column;
+  }
+
+  .viewport-frame {
+    height: 60vh;
+    min-height: 360px;
+  }
+
+  .control-column {
+    width: 100%;
+  }
+}
