@@ -1,6 +1,6 @@
 # Project: Procedural Plant Specimen
 
-Build the first component of a browser-based plant-breeding simulation: a visually impressive, procedurally generated flowering plant belonging to the **Asteraceae (daisy) family**.
+Build the first component of a browser-based plant-breeding simulation: a visually impressive, procedurally generated fictional flowering plant (Wunderdaisy) belonging to the **Asteraceae family**.
 
 The immediate priority is the quality of the 3D plant model. Do not build the full game yet. Create a standalone specimen viewer that can later become the visual foundation for a genetics and breeding application.
 
