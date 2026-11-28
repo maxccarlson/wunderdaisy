@@ -46,7 +46,7 @@ Prioritize attractive, detailed geometry: curved and tapered surfaces, natural v
 
 ## Viewer
 
-The viewer and all UI/web elements outside the flower should have simple, "old-school" dotcom-era website styling. Don't let it be boring, imagine it as kind of a retro-futurist experience with the juxtaposition of the 3D rendered flowers. Create the specimen viewer in such a style with:
+The viewer and all UI/web elements outside the flower should have simple, "old-school" dotcom-era website styling. Don't let it be too boring, imagine it as kind of a retro-futurist experience with the juxtaposition of the 3D rendered flowers. Create the specimen viewer in such a style with:
 
 - A neutral botanical-studio background.
 - Attractive lighting, materials, and soft shadows.
