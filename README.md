@@ -29,7 +29,7 @@ The procedural renderer (`src/plant/`) constructs each specimen from five contra
 #### `v0.1.0` Baseline — 3D Botanical Engine & Trait Explorer
 - **Procedural Asteraceae 3D Engine (`src/plant/`):** Pure Three.js + TypeScript geometry, procedural canvas albedo/bump/roughness textures, and PBR botanical materials completely decoupled from UI and genetics logic.
 - **Botanical Studio Viewport (`src/viewer/`):** Softbox PMREM studio lighting, ACES Filmic tone mapping, seamless soft shadow catcher, smooth camera preset glides (`3/4 Studio`, `Capitulum`, `Bracts`, `Top`, `Profile`), and full mouse orbit/pan/zoom.
-- **Trait Explorer (`src/App.tsx`):** Interactive dotcom-era retro-futurist terminal with live 5-trait switching, deterministic `SPECIMEN-ID` codes, physical measurements, and Asteraceae structure census.
+- **Trait Explorer (`src/components/explorer/TraitExplorerView.tsx`):** Interactive dotcom-era retro-futurist terminal with live 5-trait switching, deterministic `SPECIMEN-ID` codes, physical measurements, and Asteraceae structure census.
 
 #### Slice 1 — Mendelian Genetics Engine, Variety Catalog, Contracts & Game State
 - **5-Locus Mendelian Inheritance Engine (`src/genetics/mendel.ts`, `types.ts`):** Canonical diploid genotypes across all 5 unlinked loci (`C/c`, `S/s`, `R/r`, `L/l`, `F/f`) with dominant-first normalization, pure `resolvePhenotype` mapping, independent 50/50 gamete assortment, `crossPollinate`, `selfPollinate`, and exact vegetative `cloneSpecimen` (`CLN-XX`).
@@ -37,11 +37,18 @@ The procedural renderer (`src/plant/`) constructs each specimen from five contra
 - **Wunderdaisy Variety Catalog (`src/varieties/catalog.ts`):** 14 named *W. mirabellia* cultivars (`WM-01`–`WM-14`) spanning **Medicine**, **Culinary**, **Decoration**, **Textiles & Dyes**, **Grazing & Forage**, and **Soil Improvement**, each with 3D archetype phenotypes and trait–use correlation notes.
 - **10-Contract Campaign & Endless Generator (`src/contracts/`):** Ramping 10-contract campaign (1-trait recessive discovery up to 5-trait Master Cultivar Synthesis) plus deterministic `generateEndlessContract`, paired with a constrained `generateStartingPair` generator and `verifyContractPairSolvable` validator guaranteeing **0% pre-solved starting parents** and **100% allele-pool solvability**.
 - **Game State Reducer & Persistence (`src/state/`):** Pure `gameStateReducer` managing portal modes, pollination, ephemeral Clone Tray management (automatically wiped to `[]` on contract completion), permanent Herbarium Codex archiving, Endless Mode transitions, and versioned `localStorage` persistence (`wunderdaisy.save.v1`).
-- **Automated Test Suite:** Native Node 24 test runner (`npm test`) verifying all $3^5 = 243$ genotypes, $\chi^2$ Mendelian segregation, 2,200 generated contract starting pairs, reducer transitions, and storage resilience.
+- **Automated Test Suite:** Native Node 24 test runner (`npm test`) verifying all $3^5 = 243$ genotypes, $\chi^2$ Mendelian segregation, 2,200 generated contract starting pairs, memoized procedural texture reuse, reducer transitions, and storage resilience.
 
-### Upcoming UI Layers (Slices 2–3 in [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md))
-- **Multi-Mode Retro Portal & 3D Breeding Workbench (Slice 2):** Top-level navigation between **Breeding Lab**, **Trait Explorer**, and **Herbarium Codex**, multi-viewport `Slot A` / `Offspring` / `Slot B` 3D stage, Clone Tray controls, and Contract Completion modal.
-- **Live Punnett Analyzer & Herbarium Codex UI (Slice 3):** Interactive $2 \times 2$ Punnett drawer with live odds, Mendelian Botany Manual modal, and read-only 3D Herbarium Codex archive.
+#### Slice 2 — Retro Portal Shell, Trait Explorer Preservation & 3D Breeding Workbench
+- **Shared Procedural Texture Cache & Multi-Viewport Studio (`src/plant/textures.ts`, `src/viewer/`):** Memoized procedural `CanvasTexture` triplets across all 7 botanical variants so rapid pollination reuses GPU-resident maps without premature cross-viewport disposal, paired with configurable `shadowMapSize` (`1024` for concurrent workbench viewports, `2048` for single-specimen studio inspection).
+- **Multi-Mode Retro Portal Shell (`src/components/layout/PortalHeader.tsx`, `src/App.tsx`):** Tactile beveled mode selectors switching between **`[ BREEDING LAB ]`** (live contract badge), **`[ TRAIT EXPLORER ]`** (always accessible mid-contract without losing active breeding state or clones), and **`[ HERBARIUM CODEX ]`** (unlocked cultivar voucher archive preview), keeping active WebGL contexts $\le 3$.
+- **3D Mendelian Breeding Workbench (`src/components/workbench/`):**
+  - **Contract Brief & Live Target Checklist (`ContractBriefBar.tsx`):** Displays client persona, commission brief, **Trait–Use Correlation** notes, Endless Freeplay toggle, and real-time `A` / `OFF` / `B` target expression lamps.
+  - **Three-Column Studio Stage (`SpecimenSlotCard.tsx`, `PollinationDeck.tsx`):** Concurrent 3D viewports for **Parent Slot A**, **Offspring Chamber** (with CRT standby plate prior to first pollination), and **Parent Slot B**, always-visible 5-locus **Genotype + Phenotype Matrix Strips** (`DOM` / `HET` / `REC` allele chips), and tactile **`[ SELF SLOT A ]`**, **`[ CROSS-POLLINATE (A × B) ]`**, and **`[ SELF SLOT B ]`** controls.
+  - **Ephemeral Clone Tray & Contract Fulfillment (`CloneTrayPanel.tsx`, `ContractCompleteModal.tsx`):** Save vegetative cuttings (`CLN-XX`), load clones into `Slot A` or `Slot B`, deliver matching specimens, unlock permanent **Variety Profiles** in `localStorage`, and automatically sterilize/wipe the Clone Tray before advancing to the next contract.
+
+### Upcoming UI Layer (Slice 3 in [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md))
+- **Live Punnett Analyzer & Interactive 3D Herbarium Codex (Slice 3):** Collapsible $2 \times 2$ Punnett drawer with live multi-trait odds and strategy hints, Mendelian Botany Manual modal, and full 3D cultivar inspector inside the Herbarium Codex.
 
 ---
 
@@ -60,7 +67,7 @@ npm install
 # Start local Vite dev server
 npm run dev
 
-# Run Mendelian genetics, contract solvability & state tests
+# Run Mendelian genetics, texture cache, contract solvability & state tests
 npm test
 
 # Type-check and build production bundle
@@ -72,9 +79,9 @@ npm run preview
 
 ---
 
-## URL Parameters (Trait Explorer)
+## URL Parameters (Portal Mode & Trait Explorer)
 
-You can deep-link directly to any specimen configuration and camera angle via query parameters:
+Passing any phenotype or camera query parameter deep-links directly into the **Trait Explorer** with that specimen configuration while preserving any saved breeding campaign progress:
 
 ```text
 /?color=golden-yellow&size=small&ray=narrow-elongated&leaf=narrow-lance&form=compact-bushy&cam=capitulum
@@ -86,6 +93,7 @@ You can deep-link directly to any specimen configuration and camera angle via qu
 - `leaf`: `broad-ovate` | `narrow-lance`
 - `form`: `tall-upright` | `compact-bushy`
 - `cam`: `studio-34` | `capitulum` | `involucre` | `top-down` | `profile`
+- `mode`: `breeding` | `explorer` | `codex`
 
 ---
 
@@ -93,11 +101,11 @@ You can deep-link directly to any specimen configuration and camera angle via qu
 
 ```text
 src/
-├── plant/                  # Pure Three.js procedural Asteraceae generator (phenotype -> 3D group)
+├── plant/                  # Pure Three.js procedural Asteraceae generator (zero gameplay imports)
 │   ├── phenotype.ts        # Centralized 5-trait phenotype types, metadata & specimen codes
 │   ├── buildWunderdaisy.ts # Top-level deterministic specimen builder & bounding metrics
 │   ├── materials.ts        # Calibrated PBR botanical materials
-│   ├── textures.ts         # Procedural 2D canvas albedo, bump & roughness maps
+│   ├── textures.ts         # Memoized procedural 2D canvas albedo, bump & roughness maps
 │   ├── random.ts           # Deterministic Mulberry32 + FNV-1a seeded PRNG
 │   └── geometry/           # Reusable generators for stems, leaves, bracts, ray & disk florets
 ├── viewer/                 # Framework-agnostic Three.js studio scene & React viewport wrapper
@@ -105,8 +113,12 @@ src/
 ├── varieties/              # 14 W. mirabellia cultivar profiles & trait-use correlation notes
 ├── contracts/              # 10-contract campaign, endless generator & solvability validator
 ├── state/                  # Game state reducer, Clone Tray lifecycle & localStorage persistence
+├── components/
+│   ├── layout/             # PortalHeader top-level mode switcher & status badges
+│   ├── explorer/           # Extracted standalone 5-trait TraitExplorerView
+│   └── workbench/          # 3D Breeding Workbench (Brief, Slot Cards, Pollination Deck, Clone Tray, Modal)
 ├── styles/                 # 1999-2001 dotcom-era retro-futurist terminal chrome CSS
-└── App.tsx                 # Application shell & Trait Explorer controls
+└── App.tsx                 # Portal shell, URL deep-linking, state persistence & Codex archive preview
 ```
 
 For the full multi-slice roadmap, genetics specification, and model execution recommendations, see **[`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md)**.

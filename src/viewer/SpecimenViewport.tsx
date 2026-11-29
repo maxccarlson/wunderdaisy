@@ -5,22 +5,26 @@ import { BotanicalStudioScene, CameraPreset } from './BotanicalStudioScene';
 export interface SpecimenViewportProps {
   phenotype: WunderdaisyPhenotype;
   seed?: number;
+  shadowMapSize?: 1024 | 2048;
   initialCameraPreset?: CameraPreset;
   cameraCommand?: { preset: CameraPreset; seq: number; immediate?: boolean } | null;
   onMetricsChange?: (metrics: SpecimenMetrics) => void;
+  ariaLabel?: string;
 }
 
 /**
  * React wrapper for `BotanicalStudioScene`.
  * Keeps Three.js lifecycle cleanly isolated and reusable for single-specimen
- * viewing now or multi-specimen breeding views later.
+ * viewing or multi-specimen breeding viewports.
  */
 export function SpecimenViewport({
   phenotype,
   seed,
+  shadowMapSize = 2048,
   initialCameraPreset = 'studio-34',
   cameraCommand,
   onMetricsChange,
+  ariaLabel = 'Interactive 3D Wunderdaisy botanical specimen viewport',
 }: SpecimenViewportProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const studioRef = useRef<BotanicalStudioScene | null>(null);
@@ -31,7 +35,7 @@ export function SpecimenViewport({
     const el = containerRef.current;
     if (!el) return;
 
-    const studio = new BotanicalStudioScene(el);
+    const studio = new BotanicalStudioScene(el, { shadowMapSize });
     studioRef.current = studio;
     initialFramedRef.current = false;
 
@@ -39,7 +43,7 @@ export function SpecimenViewport({
       studio.dispose();
       studioRef.current = null;
     };
-  }, []);
+  }, [shadowMapSize]);
 
   // Rebuild specimen deterministically whenever any phenotype parameter changes
   useEffect(() => {
@@ -74,7 +78,7 @@ export function SpecimenViewport({
     <div
       ref={containerRef}
       className="specimen-canvas-host"
-      aria-label="Interactive 3D Wunderdaisy botanical specimen viewport"
+      aria-label={ariaLabel}
     />
   );
 }

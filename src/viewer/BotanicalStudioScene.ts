@@ -14,6 +14,15 @@ export type CameraPreset =
   | 'top-down'
   | 'profile';
 
+export interface BotanicalStudioOptions {
+  /**
+   * Directional key-light shadow map resolution.
+   * Defaults to `2048` for single-specimen Explorer/Codex views;
+   * use `1024` when running 3 concurrent Breeding Workbench viewports.
+   */
+  shadowMapSize?: 1024 | 2048;
+}
+
 interface CameraGoal {
   position: THREE.Vector3;
   target: THREE.Vector3;
@@ -135,28 +144,33 @@ export class BotanicalStudioScene {
   private currentSpecimen: BuiltWunderdaisy | null = null;
   private cameraGoal: CameraGoal | null = null;
   private animFrameId: number | null = null;
+  private lastWidth = 0;
+  private lastHeight = 0;
   private disposed = false;
 
-  constructor(container: HTMLElement) {
+  constructor(container: HTMLElement, options: BotanicalStudioOptions = {}) {
     this.container = container;
+    const shadowMapSize = options.shadowMapSize ?? 2048;
 
     const width = Math.max(1, container.clientWidth);
     const height = Math.max(1, container.clientHeight);
+    this.lastWidth = width;
+    this.lastHeight = height;
 
     this.renderer = new THREE.WebGLRenderer({
       antialias: true,
       powerPreference: 'high-performance',
     });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    this.renderer.setSize(width, height);
+    this.renderer.domElement.style.display = 'block';
+    this.renderer.domElement.style.width = '100%';
+    this.renderer.domElement.style.height = '100%';
+    this.renderer.setSize(width, height, false);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 0.96;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    this.renderer.domElement.style.display = 'block';
-    this.renderer.domElement.style.width = '100%';
-    this.renderer.domElement.style.height = '100%';
     container.appendChild(this.renderer.domElement);
 
     this.scene = new THREE.Scene();
@@ -197,7 +211,7 @@ export class BotanicalStudioScene {
     this.keyLight = new THREE.DirectionalLight('#fff7e8', 2.05);
     this.keyLight.position.set(5.2, 8.6, 5.4);
     this.keyLight.castShadow = true;
-    this.keyLight.shadow.mapSize.set(2048, 2048);
+    this.keyLight.shadow.mapSize.set(shadowMapSize, shadowMapSize);
     this.keyLight.shadow.camera.near = 1.0;
     this.keyLight.shadow.camera.far = 22.0;
     const sBound = 4.2;
@@ -369,11 +383,19 @@ export class BotanicalStudioScene {
 
   private handleResize(): void {
     if (this.disposed) return;
-    const width = Math.max(1, this.container.clientWidth);
-    const height = Math.max(1, this.container.clientHeight);
+    const rawWidth = this.container.clientWidth;
+    const rawHeight = this.container.clientHeight;
+    if (rawWidth <= 0 || rawHeight <= 0) return;
+
+    const width = Math.round(rawWidth);
+    const height = Math.round(rawHeight);
+    if (width === this.lastWidth && height === this.lastHeight) return;
+
+    this.lastWidth = width;
+    this.lastHeight = height;
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
-    this.renderer.setSize(width, height);
+    this.renderer.setSize(width, height, false);
   }
 
   private animate = (): void => {

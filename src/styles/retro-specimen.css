@@ -552,6 +552,1416 @@ body,
   font-weight: 400;
 }
 
+.retro-btn:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+  background: linear-gradient(180deg, #dde4e8 0%, #c6d0d6 100%);
+  color: #5a6c76;
+}
+
+/* ==========================================================================
+   SLICE 2: PORTAL MODE TABS, 3D BREEDING WORKBENCH, CLONE TRAY & MODAL
+   ========================================================================== */
+
+.portal-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.portal-tab-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  font-family: Verdana, Tahoma, Geneva, sans-serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #16262e;
+  background: linear-gradient(180deg, #eef3f5 0%, #c9d5dc 100%);
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #09242f;
+  border-bottom: 2px solid #09242f;
+  cursor: pointer;
+  user-select: none;
+}
+
+.portal-tab-btn:hover {
+  background: linear-gradient(180deg, #ffffff 0%, #dae4ea 100%);
+}
+
+.portal-tab-btn.is-active {
+  color: #eafff3;
+  background: linear-gradient(180deg, #092631 0%, #134a58 100%);
+  border-top: 2px solid #041319;
+  border-left: 2px solid #041319;
+  border-right: 2px solid #6ec2cd;
+  border-bottom: 2px solid #6ec2cd;
+  text-shadow: 1px 1px 0 #041218;
+}
+
+.portal-tab-lamp {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #7c8e97;
+  border: 1px solid #2b3c44;
+  flex-shrink: 0;
+}
+
+.portal-tab-btn.is-active .portal-tab-lamp {
+  background: #6cf7a2;
+  border-color: #08381d;
+  box-shadow: 0 0 6px rgba(108, 247, 162, 0.9);
+}
+
+.portal-tab-badge {
+  padding: 1px 5px;
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: #0b1f26;
+  color: #7ef7b2;
+  border: 1px solid #3c6570;
+}
+
+.portal-tab-btn.is-active .portal-tab-badge {
+  background: #06151b;
+  color: #ffcf5c;
+  border-color: #4f8c99;
+}
+
+/* Workbench Top-to-Bottom Flex Container */
+.workbench-layout {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: 6px;
+}
+
+/* Contract Brief Mission Header */
+.contract-brief-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 5px 8px;
+  flex-shrink: 0;
+}
+
+.contract-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.contract-title-cluster {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.contract-num-badge {
+  padding: 2px 7px;
+  background: var(--lcd-bg);
+  color: var(--lcd-text);
+  border-top: 1px solid #040e12;
+  border-left: 1px solid #040e12;
+  border-right: 1px solid #5a7782;
+  border-bottom: 1px solid #5a7782;
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.contract-tier-badge {
+  padding: 2px 6px;
+  background: #cfd9df;
+  border: 1px solid #7d8e98;
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 9.5px;
+  color: #1f3540;
+}
+
+.use-category-pill {
+  padding: 2px 6px;
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  color: #ffffff;
+}
+
+.use-category-pill.cat-medicine {
+  background: #226658;
+}
+.use-category-pill.cat-culinary {
+  background: #965215;
+}
+.use-category-pill.cat-decoration {
+  background: #673282;
+}
+.use-category-pill.cat-textiles {
+  background: #7d4f12;
+}
+.use-category-pill.cat-grazing {
+  background: #3d6b28;
+}
+.use-category-pill.cat-soil-improvement {
+  background: #4b4837;
+}
+
+.contract-heading {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: #0d3340;
+  letter-spacing: 0.03em;
+}
+
+.contract-cultivar-sub {
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.contract-client-cluster {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.client-readout {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  background: #edf2f4;
+  border-top: 1px solid var(--chrome-shadow);
+  border-left: 1px solid var(--chrome-shadow);
+  border-right: 1px solid var(--chrome-highlight);
+  border-bottom: 1px solid var(--chrome-highlight);
+  font-size: 10px;
+}
+
+.client-k {
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 9.5px;
+  color: var(--text-muted);
+}
+
+.client-org {
+  color: var(--text-muted);
+  font-size: 9.5px;
+}
+
+.endless-locked-pill {
+  padding: 2px 7px;
+  background: #143f35;
+  color: #84f7b8;
+  border: 1px solid #398a6f;
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+}
+
+.inline-confirm-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  background: #fff3d6;
+  border: 1px solid #966b1b;
+}
+
+.inline-confirm-label {
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #5c3a04;
+}
+
+.confirm-yes-btn {
+  background: linear-gradient(180deg, #ffe39e 0%, #e0a634 100%);
+  color: #2e1b00;
+}
+
+/* Dual-column Commission Brief & Correlation Note */
+.contract-notes-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 6px;
+}
+
+.contract-note-box {
+  padding: 4px 7px;
+  background: #e9eff2;
+  border-top: 1px solid var(--chrome-shadow);
+  border-left: 1px solid var(--chrome-shadow);
+  border-right: 1px solid var(--chrome-highlight);
+  border-bottom: 1px solid var(--chrome-highlight);
+  font-size: 10px;
+  line-height: 1.32;
+  color: #1c2d35;
+}
+
+.contract-note-box.correlation-box {
+  background: #e7ede8;
+}
+
+.note-box-tag {
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #0e4a5a;
+  letter-spacing: 0.03em;
+}
+
+.note-box-tag.correlation-tag {
+  color: #1d593e;
+}
+
+/* Target Trait Checklist Strip */
+.target-checklist-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 3px 6px;
+  background: var(--chrome-bg);
+  border-top: 1px solid var(--chrome-highlight);
+  border-left: 1px solid var(--chrome-highlight);
+  border-right: 1px solid var(--chrome-shadow);
+  border-bottom: 1px solid var(--chrome-shadow);
+}
+
+.checklist-label {
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #1a3b47;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.checklist-pills {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  flex: 1;
+}
+
+.target-trait-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 6px;
+  background: #eef3f5;
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid #ffffff;
+  border-right: 1px solid #6b7d87;
+  border-bottom: 1px solid #6b7d87;
+  font-size: 10px;
+}
+
+.target-trait-pill.is-expressed {
+  background: #e1f4e8;
+  border-right-color: #3d7d57;
+  border-bottom-color: #3d7d57;
+}
+
+.target-lamp {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #b88428;
+  border: 1px solid #4d3306;
+  flex-shrink: 0;
+}
+
+.target-lamp.is-on {
+  background: #48e582;
+  border-color: #0b4522;
+  box-shadow: 0 0 5px rgba(72, 229, 130, 0.8);
+}
+
+.target-trait-name {
+  color: var(--text-muted);
+  font-size: 9.5px;
+}
+
+.target-trait-val {
+  color: #0e313d;
+}
+
+.target-dom-tag {
+  padding: 0 4px;
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+}
+
+.target-dom-tag.is-dom {
+  background: #d2e4ec;
+  color: #0f3f52;
+}
+
+.target-dom-tag.is-rec {
+  background: #f5e5c1;
+  color: #5e3b04;
+}
+
+.target-slot-flags {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: 2px;
+}
+
+.slot-flag {
+  padding: 0 3px;
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 8.5px;
+  background: #c8d2d8;
+  color: #5a6d77;
+  border: 1px solid #8c9ca6;
+}
+
+.slot-flag.is-lit {
+  background: #0d3626;
+  color: #7ef7b2;
+  border-color: #2f8a5e;
+  font-weight: 700;
+}
+
+.contract-ready-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  padding: 2px 8px;
+  background: var(--lcd-bg);
+  color: var(--lcd-dim);
+  border: 1px solid #4a6670;
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.contract-ready-status .status-pip {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4aa888;
+}
+
+.contract-ready-status.is-ready {
+  background: #0a3622;
+  color: #8afac0;
+  border-color: #4ce38e;
+}
+
+.contract-ready-status.is-ready .status-pip {
+  background: #6bfaa8;
+  box-shadow: 0 0 6px rgba(107, 250, 168, 0.95);
+}
+
+/* Error Notice Bar */
+.workbench-error-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px;
+  background: #fae4dc;
+  border: 2px solid #963620;
+  color: #4d1408;
+  font-size: 10.5px;
+  flex-shrink: 0;
+}
+
+/* Three-Column 3D Breeding Stage */
+.breeding-stage-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.14fr) minmax(0, 1fr);
+  gap: 7px;
+  flex: 1;
+  min-height: 0;
+}
+
+.workbench-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 4px;
+  gap: 4px;
+}
+
+.workbench-card.has-contract-match {
+  border-top-color: #b7ffda;
+  border-left-color: #b7ffda;
+  box-shadow: 0 0 0 1px #1d7a4c, 1px 1px 0 var(--chrome-border-darker);
+}
+
+.slot-subbar {
+  gap: 6px;
+  padding: 3px 7px;
+}
+
+.slot-subbar-left,
+.slot-subbar-right {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.slot-specimen-badge {
+  padding: 1px 5px;
+  background: rgba(6, 26, 34, 0.72);
+  border: 1px solid #6cb4c0;
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 9.5px;
+  color: #ffffff;
+}
+
+.slot-origin-tag {
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 9px;
+  color: #bfe8ee;
+}
+
+.target-score-badge {
+  padding: 1px 5px;
+  background: #0c222a;
+  border: 1px solid #4d7b87;
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  color: #a9dce3;
+  white-space: nowrap;
+}
+
+.target-score-badge.is-full {
+  background: #0d4528;
+  border-color: #6bfaa8;
+  color: #98ffca;
+}
+
+.compact-toolbar {
+  padding: 3px 5px;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.compact-lcd {
+  padding: 2px 6px;
+  font-size: 10px;
+  gap: 5px;
+}
+
+.lineage-lcd {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lcd-standby-text {
+  color: #e6b85c;
+}
+
+.compact-cam-bar {
+  gap: 3px;
+}
+
+.compact-cam-btn {
+  padding: 2px 6px;
+  font-size: 9.5px;
+}
+
+.compact-cam-btn:active,
+.compact-cam-btn.is-active {
+  padding: 3px 5px 1px 7px;
+}
+
+.workbench-viewport-frame {
+  min-height: 185px;
+}
+
+/* Pollination Controls Deck */
+.pollination-controls {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr 1fr;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.pollinate-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 4px 6px;
+  text-align: center;
+}
+
+.pollinate-btn:active {
+  padding: 5px 5px 3px 7px;
+}
+
+.poll-btn-main {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.poll-btn-sub {
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 8.5px;
+  font-weight: 400;
+  opacity: 0.85;
+  text-transform: none;
+}
+
+.cross-pollinate-btn {
+  background: linear-gradient(180deg, #fff1c9 0%, #e5ad3b 100%);
+  color: #2b1a02;
+  border-top-color: #fffdf5;
+  border-left-color: #fffdf5;
+  border-right-color: #6e4a07;
+  border-bottom-color: #6e4a07;
+}
+
+.cross-pollinate-btn:hover {
+  background: linear-gradient(180deg, #fff8e2 0%, #eeb94b 100%);
+}
+
+.cross-pollinate-btn:active {
+  background: linear-gradient(180deg, #d19929 0%, #e4b147 100%);
+  border-top-color: #6e4a07;
+  border-left-color: #6e4a07;
+  border-right-color: #fffdf5;
+  border-bottom-color: #fffdf5;
+}
+
+.self-pollinate-btn {
+  background: linear-gradient(180deg, #eaf2f5 0%, #c6d5de 100%);
+  color: #122c38;
+}
+
+/* Offspring Standby Plate (Pre-pollination) */
+.offspring-standby-plate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 16px;
+  text-align: center;
+  background:
+    radial-gradient(circle at 50% 45%, #16333d 0%, #0b1d24 75%, #071318 100%);
+  color: #9ed7d0;
+}
+
+.standby-reticle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin-bottom: 8px;
+  border: 1px dashed #4aa888;
+  border-radius: 50%;
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 16px;
+  color: #7ef7b2;
+}
+
+.standby-title {
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #ffcf66;
+  margin-bottom: 6px;
+}
+
+.standby-sub {
+  margin: 0;
+  max-width: 310px;
+  font-size: 9.5px;
+  line-height: 1.4;
+  color: #9ec8cf;
+}
+
+.offspring-match-banner {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  background: rgba(9, 54, 31, 0.9);
+  border: 1px solid #6bfaa8;
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #a6ffd0;
+  pointer-events: none;
+}
+
+.offspring-score-tag {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  padding: 2px 6px;
+  background: rgba(12, 31, 38, 0.78);
+  border: 1px solid rgba(122, 162, 173, 0.6);
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 9px;
+  color: #d6eef2;
+  pointer-events: none;
+}
+
+/* 5-Locus Genotype + Phenotype Matrix Strip */
+.genotype-matrix-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 3px 4px;
+  background: #d7e0e5;
+  border-top: 1px solid var(--chrome-shadow);
+  border-left: 1px solid var(--chrome-shadow);
+  border-right: 1px solid var(--chrome-highlight);
+  border-bottom: 1px solid var(--chrome-highlight);
+  flex-shrink: 0;
+}
+
+.locus-row {
+  display: grid;
+  grid-template-columns: 10px 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 5px;
+  background: #edf2f5;
+  border: 1px solid #c5d1d8;
+  font-size: 10px;
+}
+
+.locus-row.is-target-locus {
+  background: #f4f7f2;
+  border-color: #9cb3a8;
+}
+
+.locus-row.is-matched-row {
+  background: #e3f5ea;
+  border-color: #6ab589;
+}
+
+.locus-row.is-empty {
+  background: #e3eaee;
+}
+
+.locus-led {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #9aa9b2;
+  border: 1px solid #596a73;
+}
+
+.locus-led.is-target-match {
+  background: #46e881;
+  border-color: #0b4a23;
+  box-shadow: 0 0 5px rgba(70, 232, 129, 0.85);
+}
+
+.locus-led.is-target-miss {
+  background: #e09a2b;
+  border-color: #5c3904;
+}
+
+.locus-led.is-target-pending {
+  background: #c7a96b;
+  border-color: #665229;
+}
+
+.locus-short-name {
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  color: #35505c;
+  letter-spacing: 0.03em;
+}
+
+.locus-pheno-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  font-weight: 700;
+  color: #142b36;
+}
+
+.locus-pheno-label.is-muted {
+  font-weight: 400;
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+.locus-pheno-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.allele-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 5px;
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 10px;
+  border: 1px solid rgba(0, 0, 0, 0.3);
+  white-space: nowrap;
+}
+
+.allele-chip.is-standby {
+  background: #cfd8de;
+  color: #637580;
+}
+
+.allele-chip.zyg-homozygous-dominant {
+  background: #143f52;
+  color: #bfefff;
+  border-color: #09222d;
+}
+
+.allele-chip.zyg-heterozygous {
+  background: #3d2c59;
+  color: #f0dcff;
+  border-color: #1f1430;
+}
+
+.allele-chip.zyg-homozygous-recessive {
+  background: #5c3d09;
+  color: #ffe49c;
+  border-color: #332002;
+}
+
+.zyg-tag {
+  font-size: 8px;
+  opacity: 0.82;
+}
+
+/* Slot & Offspring Action Bars */
+.slot-action-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.slot-action-btn {
+  flex: 1;
+  padding: 4px 6px;
+}
+
+.deliver-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex: 1.15;
+  padding: 4px 8px;
+}
+
+.deliver-cta-btn.is-ready {
+  background: linear-gradient(180deg, #278a55 0%, #145c36 100%);
+  color: #f0fff6;
+  border-top-color: #8cffc1;
+  border-left-color: #8cffc1;
+  border-right-color: #072916;
+  border-bottom-color: #072916;
+  text-shadow: 1px 1px 0 #072916;
+}
+
+.deliver-cta-btn.is-ready:hover {
+  background: linear-gradient(180deg, #2fa365 0%, #196e41 100%);
+}
+
+@keyframes pulseEmeraldLed {
+  0%,
+  100% {
+    box-shadow: 0 0 4px rgba(130, 255, 180, 0.7);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 9px rgba(130, 255, 180, 1);
+    transform: scale(1.12);
+  }
+}
+
+.deliver-led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #7effb5;
+  border: 1px solid #063319;
+  animation: pulseEmeraldLed 1.5s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+/* Docked Ephemeral Clone Tray Panel */
+.clone-tray-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 6px;
+  flex-shrink: 0;
+}
+
+.clone-tray-subbar {
+  padding: 3px 8px;
+}
+
+.clone-tray-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.clone-wipe-notice {
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 9px;
+  color: #ffd479;
+}
+
+.clone-tray-empty {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 8px;
+  background: #e6ecef;
+  border-top: 1px solid var(--chrome-shadow);
+  border-left: 1px solid var(--chrome-shadow);
+  border-right: 1px solid var(--chrome-highlight);
+  border-bottom: 1px solid var(--chrome-highlight);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.empty-tray-lamp {
+  width: 7px;
+  height: 7px;
+  background: #8fa0aa;
+  border: 1px solid #4e606b;
+  flex-shrink: 0;
+}
+
+.clone-tray-list {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.clone-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 248px;
+  max-width: 280px;
+  padding: 5px 6px;
+  background: #edf2f5;
+  border-top: 2px solid var(--chrome-highlight);
+  border-left: 2px solid var(--chrome-highlight);
+  border-right: 2px solid var(--chrome-border-dark);
+  border-bottom: 2px solid var(--chrome-border-dark);
+  flex-shrink: 0;
+}
+
+.clone-card.is-full-match {
+  background: #e3f5ea;
+  border-right-color: #226b44;
+  border-bottom-color: #226b44;
+}
+
+.clone-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.clone-id-group,
+.clone-top-right {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.clone-label {
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 10.5px;
+  color: #0d3240;
+}
+
+.clone-gen-tag {
+  padding: 0 4px;
+  background: #cfdbe2;
+  border: 1px solid #869aa6;
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 9px;
+  color: #2b4450;
+}
+
+.clone-discard-btn {
+  padding: 0 5px;
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.clone-card-alleles {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+
+.mini-allele-pill {
+  padding: 1px 4px;
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+}
+
+.mini-allele-pill.zyg-homozygous-dominant {
+  background: #143f52;
+  color: #bfefff;
+}
+
+.mini-allele-pill.zyg-heterozygous {
+  background: #3d2c59;
+  color: #f0dcff;
+}
+
+.mini-allele-pill.zyg-homozygous-recessive {
+  background: #5c3d09;
+  color: #ffe49c;
+}
+
+.mini-allele-pill.is-target-hit {
+  outline: 2px solid #35c971;
+  outline-offset: -1px;
+}
+
+.clone-pheno-code {
+  margin-left: auto;
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 8.5px;
+  color: var(--text-muted);
+}
+
+.clone-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.clone-load-btn {
+  flex: 1;
+  padding: 2px 5px;
+  font-size: 9.5px;
+}
+
+.clone-deliver-btn {
+  flex: 1;
+  padding: 2px 5px;
+  font-size: 9.5px;
+}
+
+/* Contract Complete Modal */
+.retro-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(8, 22, 28, 0.68);
+}
+
+.retro-modal-window {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 640px;
+  max-height: 92vh;
+  padding: 6px;
+  gap: 8px;
+  box-shadow: 4px 4px 0 #07151c;
+}
+
+.modal-titlebar {
+  padding: 6px 10px;
+}
+
+.modal-title-cluster {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.modal-commendation-box {
+  padding: 8px 10px;
+  background: #eef4f6;
+  border-top: 1px solid var(--chrome-shadow);
+  border-left: 1px solid var(--chrome-shadow);
+  border-right: 1px solid var(--chrome-highlight);
+  border-bottom: 1px solid var(--chrome-highlight);
+}
+
+.commendation-meta {
+  font-size: 10.5px;
+  color: #163d4b;
+  margin-bottom: 4px;
+}
+
+.commendation-quote {
+  margin: 0;
+  font-size: 11.5px;
+  font-style: italic;
+  color: #0e242d;
+}
+
+.modal-telemetry-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+
+.modal-stat-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 5px 8px;
+  background: var(--lcd-bg);
+  border: 1px solid #4d6b75;
+}
+
+.modal-stat-cell .k {
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 9px;
+  color: var(--lcd-dim);
+}
+
+.modal-stat-cell .v {
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--lcd-text);
+}
+
+.modal-variety-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  background: #e5eee9;
+  border: 1px solid #6e9480;
+}
+
+.modal-variety-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.variety-code-tag {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 5px;
+  background: #0d2b36;
+  color: #8ef5c0;
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+}
+
+.variety-cultivar-title {
+  font-size: 11.5px;
+  color: #0f3628;
+}
+
+.variety-common-sub {
+  font-size: 10.5px;
+  color: #2f5445;
+}
+
+.modal-variety-badges {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.codex-archived-pill {
+  padding: 2px 6px;
+  background: #124a30;
+  color: #9effca;
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.modal-variety-summary {
+  margin: 0;
+  font-size: 10.5px;
+  color: #1a3028;
+}
+
+.modal-correlation-callout {
+  padding: 5px 7px;
+  background: rgba(255, 255, 255, 0.62);
+  border-left: 3px solid #226649;
+  font-size: 10px;
+  color: #1f3b30;
+}
+
+.modal-sterilize-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 6px 8px;
+  background: #fff3d9;
+  border: 1px solid #9e7524;
+  font-size: 10px;
+  color: #4a3205;
+}
+
+.sterilize-icon {
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-weight: 700;
+  color: #8a5600;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.modal-proceed-btn {
+  padding: 7px 14px;
+  font-size: 11px;
+  background: linear-gradient(180deg, #278a55 0%, #145c36 100%);
+  color: #ffffff;
+  border-top-color: #8cffc1;
+  border-left-color: #8cffc1;
+  border-right-color: #072916;
+  border-bottom-color: #072916;
+}
+
+.modal-proceed-btn:hover {
+  background: linear-gradient(180deg, #2fa365 0%, #196e41 100%);
+}
+
+/* Herbarium Codex Preview Shell (Slice 2) */
+.codex-preview-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding: 6px;
+  gap: 6px;
+}
+
+.codex-preview-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 5px 8px;
+  background: var(--chrome-bg);
+  border: 1px solid var(--chrome-shadow);
+}
+
+.codex-archive-note {
+  font-size: 10px;
+  color: #1f3540;
+}
+
+.codex-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 7px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.codex-preview-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 7px 8px;
+  background: #edf2f5;
+  border-top: 2px solid var(--chrome-highlight);
+  border-left: 2px solid var(--chrome-highlight);
+  border-right: 2px solid var(--chrome-border-dark);
+  border-bottom: 2px solid var(--chrome-border-dark);
+}
+
+.codex-preview-card.is-locked {
+  background: #d8e0e5;
+  opacity: 0.78;
+}
+
+.codex-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.codex-card-title {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: #0e3542;
+}
+
+.codex-card-title.is-classified {
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 10.5px;
+  color: #4f636e;
+}
+
+.codex-card-common {
+  font-size: 10px;
+  font-weight: 700;
+  color: #295261;
+}
+
+.codex-card-summary {
+  margin: 0;
+  font-size: 10px;
+  color: #22353f;
+}
+
+.codex-card-correlation {
+  margin: 0;
+  padding: 4px 6px;
+  background: #e3ece7;
+  border-left: 2px solid #2b6e50;
+  font-size: 9.5px;
+  color: #1d3b2e;
+}
+
+.codex-voucher-stamp {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: auto;
+  padding: 4px 6px;
+  background: var(--lcd-bg);
+  color: var(--lcd-text);
+  font-family: 'Lucida Console', 'Courier New', monospace;
+  font-size: 9px;
+}
+
+.codex-preview-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 2px;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1180px) {
+  .banner-badges {
+    display: none;
+  }
+
+  .contract-notes-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .breeding-stage-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .offspring-chamber-card {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+
+  html,
+  body,
+  #root {
+    overflow: auto;
+  }
+
+  .retro-shell {
+    height: auto;
+    min-height: 100%;
+  }
+
+  .workbench-viewport-frame {
+    height: 280px;
+  }
+}
+
+@media (max-height: 820px) {
+  html,
+  body,
+  #root {
+    overflow: auto;
+  }
+
+  .retro-shell {
+    height: auto;
+    min-height: 100%;
+  }
+
+  .workbench-viewport-frame {
+    min-height: 220px;
+  }
+}
+
 /* Responsive fallback for narrower windows */
 @media (max-width: 900px) {
   html,
@@ -565,8 +1975,18 @@ body,
     min-height: 100%;
   }
 
+  .retro-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
   .retro-workspace {
     flex-direction: column;
+  }
+
+  .breeding-stage-grid {
+    grid-template-columns: 1fr;
   }
 
   .viewport-frame {
@@ -574,7 +1994,16 @@ body,
     min-height: 360px;
   }
 
+  .workbench-viewport-frame {
+    height: 300px;
+    min-height: 260px;
+  }
+
   .control-column {
     width: 100%;
+  }
+
+  .modal-telemetry-grid {
+    grid-template-columns: 1fr;
   }
 }
