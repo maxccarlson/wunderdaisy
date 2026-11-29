@@ -38,8 +38,9 @@ body,
   margin: 0;
   padding: 0;
   width: 100%;
-  height: 100%;
-  overflow: hidden;
+  min-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
   font-family: Verdana, Tahoma, Geneva, Arial, sans-serif;
   font-size: 11px;
   line-height: 1.35;
@@ -57,9 +58,22 @@ body,
   display: flex;
   flex-direction: column;
   width: 100%;
-  height: 100%;
+  min-height: 100vh;
   padding: 8px;
   gap: 6px;
+}
+
+.retro-footer {
+  flex-shrink: 0;
+  padding: 4px 8px;
+  text-align: center;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.retro-footer a {
+  color: var(--accent-teal);
+  font-weight: 700;
 }
 
 /* Classic dotcom-era top portal header bar */
@@ -2011,7 +2025,12 @@ body,
 
 /* ===== Slice 3: Punnett Analyzer, Mendel Manual & Herbarium Codex ===== */
 .workbench-layout {
-  overflow-y: auto;
+  flex: 1 0 auto;
+}
+
+.breeding-stage-grid {
+  flex: none;
+  min-height: 560px;
 }
 
 .punnett-drawer {

@@ -174,6 +174,12 @@ export function App() {
           onResetArchive={handleResetSave}
         />
       ) : null}
+
+      <footer className="retro-footer">
+        <a href="https://github.com/maxccarlson/wunderdaisy" target="_blank" rel="noreferrer">
+          maxccarlson/wunderdaisy
+        </a>
+      </footer>
     </div>
   );
 }
