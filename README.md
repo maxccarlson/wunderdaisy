@@ -41,14 +41,16 @@ The procedural renderer (`src/plant/`) constructs each specimen from five contra
 
 #### Slice 2 — Retro Portal Shell, Trait Explorer Preservation & 3D Breeding Workbench
 - **Shared Procedural Texture Cache & Multi-Viewport Studio (`src/plant/textures.ts`, `src/viewer/`):** Memoized procedural `CanvasTexture` triplets across all 7 botanical variants so rapid pollination reuses GPU-resident maps without premature cross-viewport disposal, paired with configurable `shadowMapSize` (`1024` for concurrent workbench viewports, `2048` for single-specimen studio inspection).
-- **Multi-Mode Retro Portal Shell (`src/components/layout/PortalHeader.tsx`, `src/App.tsx`):** Tactile beveled mode selectors switching between **`[ BREEDING LAB ]`** (live contract badge), **`[ TRAIT EXPLORER ]`** (always accessible mid-contract without losing active breeding state or clones), and **`[ HERBARIUM CODEX ]`** (unlocked cultivar voucher archive preview), keeping active WebGL contexts $\le 3$.
+- **Multi-Mode Retro Portal Shell (`src/components/layout/PortalHeader.tsx`, `src/App.tsx`):** Tactile beveled mode selectors switching between **`[ BREEDING LAB ]`** (live contract badge), **`[ TRAIT EXPLORER ]`** (always accessible mid-contract without losing active breeding state or clones), and **`[ HERBARIUM CODEX ]`** (permanent cultivar voucher archive), keeping active WebGL contexts $\le 3$.
 - **3D Mendelian Breeding Workbench (`src/components/workbench/`):**
   - **Contract Brief & Live Target Checklist (`ContractBriefBar.tsx`):** Displays client persona, commission brief, **Trait–Use Correlation** notes, Endless Freeplay toggle, and real-time `A` / `OFF` / `B` target expression lamps.
   - **Three-Column Studio Stage (`SpecimenSlotCard.tsx`, `PollinationDeck.tsx`):** Concurrent 3D viewports for **Parent Slot A**, **Offspring Chamber** (with CRT standby plate prior to first pollination), and **Parent Slot B**, always-visible 5-locus **Genotype + Phenotype Matrix Strips** (`DOM` / `HET` / `REC` allele chips), and tactile **`[ SELF SLOT A ]`**, **`[ CROSS-POLLINATE (A × B) ]`**, and **`[ SELF SLOT B ]`** controls.
   - **Ephemeral Clone Tray & Contract Fulfillment (`CloneTrayPanel.tsx`, `ContractCompleteModal.tsx`):** Save vegetative cuttings (`CLN-XX`), load clones into `Slot A` or `Slot B`, deliver matching specimens, unlock permanent **Variety Profiles** in `localStorage`, and automatically sterilize/wipe the Clone Tray before advancing to the next contract.
 
-### Upcoming UI Layer (Slice 3 in [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md))
-- **Live Punnett Analyzer & Interactive 3D Herbarium Codex (Slice 3):** Collapsible $2 \times 2$ Punnett drawer with live multi-trait odds and strategy hints, Mendelian Botany Manual modal, and full 3D cultivar inspector inside the Herbarium Codex.
+#### Slice 3 — Live Punnett Analyzer, Mendelian Manual & Herbarium Codex
+- **Live Punnett & Odds Drawer (`src/components/genetics/PunnettDrawer.tsx`):** Collapsible **`[ PUNNETT & ODDS ]`** panel in the Breeding Lab that always shows live `P(CONTRACT MATCH)`, with `A × B` / `A × A` / `B × B` mode tabs, a 5-locus overview strip (contract targets badged), interactive $2 \times 2$ gamete grids with genotype/phenotype ratios, the explicit product-rule calculation, and strategy hints. Odds update whenever a slot is replaced.
+- **Mendelian Botany Manual (`InheritanceGuideModal.tsx`):** Reference modal covering genotype vs. phenotype, selfing/crossing/cloning, breeding recessives from carriers, and trait–use correlation vs. causation.
+- **Herbarium Codex (`src/components/codex/HerbariumCodexView.tsx`):** Full 3D cultivar inspector (5 camera presets, your delivered voucher or the cultivar archetype), variety index with `[ UNCATALOGED CULTIVAR ]` placeholders, Variety Profile sheet (use category, applications, trait–use correlation analysis), read-only voucher notice, and a two-step **`[ RESET LAB ARCHIVE ]`** control.
 
 ---
 
@@ -116,9 +118,11 @@ src/
 ├── components/
 │   ├── layout/             # PortalHeader top-level mode switcher & status badges
 │   ├── explorer/           # Extracted standalone 5-trait TraitExplorerView
-│   └── workbench/          # 3D Breeding Workbench (Brief, Slot Cards, Pollination Deck, Clone Tray, Modal)
+│   ├── workbench/          # 3D Breeding Workbench (Brief, Slot Cards, Pollination Deck, Clone Tray, Modal)
+│   ├── genetics/           # Live Punnett & Odds drawer, Mendelian Botany Manual modal
+│   └── codex/              # Herbarium Codex with 3D cultivar inspector & variety profiles
 ├── styles/                 # 1999-2001 dotcom-era retro-futurist terminal chrome CSS
-└── App.tsx                 # Portal shell, URL deep-linking, state persistence & Codex archive preview
+└── App.tsx                 # Portal shell, URL deep-linking & state persistence
 ```
 
 For the full multi-slice roadmap, genetics specification, and model execution recommendations, see **[`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md)**.

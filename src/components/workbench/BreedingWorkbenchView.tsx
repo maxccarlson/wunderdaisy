@@ -1,4 +1,6 @@
-import type { Dispatch } from 'react';
+import { useState, type Dispatch } from 'react';
+import { InheritanceGuideModal } from '../genetics/InheritanceGuideModal';
+import { PunnettDrawer } from '../genetics/PunnettDrawer';
 import type { GameAction, GameState } from '../../state/gameState';
 import { CloneTrayPanel } from './CloneTrayPanel';
 import { ContractBriefBar } from './ContractBriefBar';
@@ -18,6 +20,7 @@ export function BreedingWorkbenchView({
   totalCampaignContracts,
 }: BreedingWorkbenchViewProps) {
   const { activeContract, slotA, slotB, offspring, cloneTray, pollinationCount } = state;
+  const [guideOpen, setGuideOpen] = useState(false);
 
   return (
     <main className="workbench-layout" aria-label="3D Mendelian Breeding Workbench">
@@ -81,6 +84,14 @@ export function BreedingWorkbenchView({
         />
       </div>
 
+      {/* Live Punnett Square & Odds Analyzer */}
+      <PunnettDrawer
+        slotA={slotA}
+        slotB={slotB}
+        targetTraits={activeContract.targetTraits}
+        onOpenGuide={() => setGuideOpen(true)}
+      />
+
       {/* Ephemeral Vegetative Clone Tray */}
       <CloneTrayPanel
         clones={cloneTray}
@@ -95,6 +106,8 @@ export function BreedingWorkbenchView({
         }
         onDiscardClone={(cloneId) => dispatch({ type: 'DISCARD_CLONE', cloneId })}
       />
+
+      {guideOpen ? <InheritanceGuideModal onClose={() => setGuideOpen(false)} /> : null}
 
       {state.pendingCompletion ? (
         <ContractCompleteModal
