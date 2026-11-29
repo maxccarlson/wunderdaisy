@@ -4,6 +4,8 @@
 
 Every specimen is generated **100% procedurally in Three.js** (zero external 3D models or image assets) with botanically accurate **Asteraceae** morphology—multi-seriate involucral bracts (phyllaries), convex receptacles, notched/tapered outer ray florets, Fibonacci-spiral central disk florets across developmental stages, cauline and basal foliage with sculpted venation, and deterministic per-specimen organic variation.
 
+**Live Deployment:** https://wunderdaisy.pages.dev/
+
 ---
 
 ## Five Inherited Phenotype Traits
@@ -22,20 +24,24 @@ The procedural renderer (`src/plant/`) constructs each specimen from five contra
 
 ## Features
 
-### Currently Implemented (`v0.1.0` Baseline)
+### Currently Implemented
+
+#### `v0.1.0` Baseline — 3D Botanical Engine & Trait Explorer
 - **Procedural Asteraceae 3D Engine (`src/plant/`):** Pure Three.js + TypeScript geometry, procedural canvas albedo/bump/roughness textures, and PBR botanical materials completely decoupled from UI and genetics logic.
 - **Botanical Studio Viewport (`src/viewer/`):** Softbox PMREM studio lighting, ACES Filmic tone mapping, seamless soft shadow catcher, smooth camera preset glides (`3/4 Studio`, `Capitulum`, `Bracts`, `Top`, `Profile`), and full mouse orbit/pan/zoom.
 - **Trait Explorer (`src/App.tsx`):** Interactive dotcom-era retro-futurist terminal with live 5-trait switching, deterministic `SPECIMEN-ID` codes, physical measurements, and Asteraceae structure census.
 
-### Planned Gameplay Architecture (See [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md))
-- **Always-Accessible Trait Explorer:** Switch between active gameplay and the freeform 3D Trait Explorer at any time.
-- **Mendelian Breeding Workbench:**
-  - Begin each client contract with **two randomized starting specimens** guaranteed not to pre-satisfy the contract while carrying all necessary alleles for Mendelian solvability.
-  - Perform repeatable **Self-Pollination** (`A × A`, `B × B`) and **Cross-Pollination** (`A × B`) to breed 3D offspring.
-  - **Clone** promising parents or offspring into an **Ephemeral Clone Tray** and swap clones into either parent slot to stack multi-locus traits across generations (collected clones reset automatically whenever a contract is completed).
-- **Live Punnett Square & Inheritance Analyzer:** Inspect $2 \times 2$ gamete grids, zygosity, and exact multi-trait target probabilities in real time.
-- **Ramping Contract Campaign + Endless Mode:** Breed specialized cultivars for herbalists, chefs, textile dyers, shepherds, florists, and soil conservationists across a 10-contract campaign and endless procedural contracts.
-- **Permanent Herbarium Codex & Variety Profiles:** Catalog bred varieties with 3D studio inspection and botanical profiles exploring how visible traits correlate with medicinal, culinary, textile, grazing, decorative, and soil-improvement uses.
+#### Slice 1 — Mendelian Genetics Engine, Variety Catalog, Contracts & Game State
+- **5-Locus Mendelian Inheritance Engine (`src/genetics/mendel.ts`, `types.ts`):** Canonical diploid genotypes across all 5 unlinked loci (`C/c`, `S/s`, `R/r`, `L/l`, `F/f`) with dominant-first normalization, pure `resolvePhenotype` mapping, independent 50/50 gamete assortment, `crossPollinate`, `selfPollinate`, and exact vegetative `cloneSpecimen` (`CLN-XX`).
+- **Analytical Punnett & Strategy Engine (`src/genetics/punnett.ts`):** Exact $2 \times 2$ gamete grids per locus, genotype/phenotype ratios, multi-trait product-rule `jointMatchProbability`, expected pollination counts, and contextual breeding strategy hints (e.g., detecting `0%` direct recessive crosses that produce heterozygous carriers).
+- **Wunderdaisy Variety Catalog (`src/varieties/catalog.ts`):** 14 named *W. mirabellia* cultivars (`WM-01`–`WM-14`) spanning **Medicine**, **Culinary**, **Decoration**, **Textiles & Dyes**, **Grazing & Forage**, and **Soil Improvement**, each with 3D archetype phenotypes and trait–use correlation notes.
+- **10-Contract Campaign & Endless Generator (`src/contracts/`):** Ramping 10-contract campaign (1-trait recessive discovery up to 5-trait Master Cultivar Synthesis) plus deterministic `generateEndlessContract`, paired with a constrained `generateStartingPair` generator and `verifyContractPairSolvable` validator guaranteeing **0% pre-solved starting parents** and **100% allele-pool solvability**.
+- **Game State Reducer & Persistence (`src/state/`):** Pure `gameStateReducer` managing portal modes, pollination, ephemeral Clone Tray management (automatically wiped to `[]` on contract completion), permanent Herbarium Codex archiving, Endless Mode transitions, and versioned `localStorage` persistence (`wunderdaisy.save.v1`).
+- **Automated Test Suite:** Native Node 24 test runner (`npm test`) verifying all $3^5 = 243$ genotypes, $\chi^2$ Mendelian segregation, 2,200 generated contract starting pairs, reducer transitions, and storage resilience.
+
+### Upcoming UI Layers (Slices 2–3 in [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md))
+- **Multi-Mode Retro Portal & 3D Breeding Workbench (Slice 2):** Top-level navigation between **Breeding Lab**, **Trait Explorer**, and **Herbarium Codex**, multi-viewport `Slot A` / `Offspring` / `Slot B` 3D stage, Clone Tray controls, and Contract Completion modal.
+- **Live Punnett Analyzer & Herbarium Codex UI (Slice 3):** Interactive $2 \times 2$ Punnett drawer with live odds, Mendelian Botany Manual modal, and read-only 3D Herbarium Codex archive.
 
 ---
 
@@ -53,6 +59,9 @@ npm install
 
 # Start local Vite dev server
 npm run dev
+
+# Run Mendelian genetics, contract solvability & state tests
+npm test
 
 # Type-check and build production bundle
 npm run build
@@ -92,6 +101,10 @@ src/
 │   ├── random.ts           # Deterministic Mulberry32 + FNV-1a seeded PRNG
 │   └── geometry/           # Reusable generators for stems, leaves, bracts, ray & disk florets
 ├── viewer/                 # Framework-agnostic Three.js studio scene & React viewport wrapper
+├── genetics/               # 5-locus Mendelian inheritance, Punnett math & strategy hints
+├── varieties/              # 14 W. mirabellia cultivar profiles & trait-use correlation notes
+├── contracts/              # 10-contract campaign, endless generator & solvability validator
+├── state/                  # Game state reducer, Clone Tray lifecycle & localStorage persistence
 ├── styles/                 # 1999-2001 dotcom-era retro-futurist terminal chrome CSS
 └── App.tsx                 # Application shell & Trait Explorer controls
 ```
