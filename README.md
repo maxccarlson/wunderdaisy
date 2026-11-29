@@ -4,7 +4,7 @@ Wunderdaisy is a browser-based 3D botanical specimen viewer and Mendelian plant-
 
 Every specimen is generated 100% procedurally in Three.js with botanically accurate Asteraceae morphology—multi-seriate involucral bracts (phyllaries), convex receptacles, notched/tapered outer ray florets, spiral central disk florets across developmental stages, cauline and basal foliage with sculpted venation, and deterministic per-specimen organic variation.
 
-**Live Deployment:** https://wunderdaisy.pages.dev/
+**Live Deployment:** https://wunderdaisy.com/
 
 ---
 
