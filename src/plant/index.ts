@@ -33,6 +33,7 @@ export type { BuiltWunderdaisy } from './buildWunderdaisy';
 
 export { SeededRandom } from './random';
 export { createBotanicalMaterials } from './materials';
+export { clearProceduralTextureCache } from './textures';
 export { buildPlantArchitecture } from './geometry/stems';
 export { createLeafGeometry } from './geometry/leaves';
 export { createReceptacleGeometry, createInvolucreGeometry, createSingleBractGeometry } from './geometry/bracts';

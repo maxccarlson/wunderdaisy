@@ -1,8 +1,10 @@
 # WUNDERDAISY // Procedural Specimen & Mendelian Breeding Lab
 
-**Wunderdaisy** (*Wunderdaisy mirabellia*) is a browser-based 3D botanical specimen viewer and Mendelian plant-breeding simulation built with **Three.js**, **React 19**, and **TypeScript**, styled as a tactile 1999–2001 dotcom-era scientific web terminal.
+Wunderdaisy is a browser-based 3D botanical specimen viewer and Mendelian plant-breeding simulation built with Three.js, React 19, and TypeScript.
 
-Every specimen is generated **100% procedurally in Three.js** (zero external 3D models or image assets) with botanically accurate **Asteraceae** morphology—multi-seriate involucral bracts (phyllaries), convex receptacles, notched/tapered outer ray florets, Fibonacci-spiral central disk florets across developmental stages, cauline and basal foliage with sculpted venation, and deterministic per-specimen organic variation.
+Every specimen is generated 100% procedurally in Three.js with botanically accurate Asteraceae morphology—multi-seriate involucral bracts (phyllaries), convex receptacles, notched/tapered outer ray florets, spiral central disk florets across developmental stages, cauline and basal foliage with sculpted venation, and deterministic per-specimen organic variation.
+
+**Live Deployment:** https://wunderdaisy.pages.dev/
 
 ---
 
@@ -22,20 +24,12 @@ The procedural renderer (`src/plant/`) constructs each specimen from five contra
 
 ## Features
 
-### Currently Implemented (`v0.1.0` Baseline)
-- **Procedural Asteraceae 3D Engine (`src/plant/`):** Pure Three.js + TypeScript geometry, procedural canvas albedo/bump/roughness textures, and PBR botanical materials completely decoupled from UI and genetics logic.
-- **Botanical Studio Viewport (`src/viewer/`):** Softbox PMREM studio lighting, ACES Filmic tone mapping, seamless soft shadow catcher, smooth camera preset glides (`3/4 Studio`, `Capitulum`, `Bracts`, `Top`, `Profile`), and full mouse orbit/pan/zoom.
-- **Trait Explorer (`src/App.tsx`):** Interactive dotcom-era retro-futurist terminal with live 5-trait switching, deterministic `SPECIMEN-ID` codes, physical measurements, and Asteraceae structure census.
-
-### Planned Gameplay Architecture (See [`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md))
-- **Always-Accessible Trait Explorer:** Switch between active gameplay and the freeform 3D Trait Explorer at any time.
-- **Mendelian Breeding Workbench:**
-  - Begin each client contract with **two randomized starting specimens** guaranteed not to pre-satisfy the contract while carrying all necessary alleles for Mendelian solvability.
-  - Perform repeatable **Self-Pollination** (`A × A`, `B × B`) and **Cross-Pollination** (`A × B`) to breed 3D offspring.
-  - **Clone** promising parents or offspring into an **Ephemeral Clone Tray** and swap clones into either parent slot to stack multi-locus traits across generations (collected clones reset automatically whenever a contract is completed).
-- **Live Punnett Square & Inheritance Analyzer:** Inspect $2 \times 2$ gamete grids, zygosity, and exact multi-trait target probabilities in real time.
-- **Ramping Contract Campaign + Endless Mode:** Breed specialized cultivars for herbalists, chefs, textile dyers, shepherds, florists, and soil conservationists across a 10-contract campaign and endless procedural contracts.
-- **Permanent Herbarium Codex & Variety Profiles:** Catalog bred varieties with 3D studio inspection and botanical profiles exploring how visible traits correlate with medicinal, culinary, textile, grazing, decorative, and soil-improvement uses.
+- **Procedural 3D plants:** Every specimen is generated in Three.js with Asteraceae morphology, studio lighting, camera presets, and orbit/pan/zoom.
+- **Trait Explorer:** Switch the five traits live and inspect any combination, always one click away.
+- **Mendelian breeding lab:** Cross, self-pollinate, and clone plants across five independent loci with always-visible genotypes and phenotypes.
+- **Contracts:** A 10-contract campaign followed by endless contracts, each guaranteed solvable from the two starting specimens.
+- **Live Punnett analyzer:** 2x2 grids, genotype/phenotype ratios, joint odds for the active contract, and strategy hints, plus an in-game Mendelian manual.
+- **Herbarium Codex:** A permanent archive of 14 cultivars with 3D inspection and trait-use correlation profiles, saved in `localStorage`.
 
 ---
 
@@ -54,6 +48,9 @@ npm install
 # Start local Vite dev server
 npm run dev
 
+# Run Mendelian genetics, texture cache, contract solvability & state tests
+npm test
+
 # Type-check and build production bundle
 npm run build
 
@@ -63,9 +60,9 @@ npm run preview
 
 ---
 
-## URL Parameters (Trait Explorer)
+## URL Parameters (Portal Mode & Trait Explorer)
 
-You can deep-link directly to any specimen configuration and camera angle via query parameters:
+Passing any phenotype or camera query parameter deep-links directly into the **Trait Explorer** with that specimen configuration while preserving any saved breeding campaign progress:
 
 ```text
 /?color=golden-yellow&size=small&ray=narrow-elongated&leaf=narrow-lance&form=compact-bushy&cam=capitulum
@@ -77,6 +74,7 @@ You can deep-link directly to any specimen configuration and camera angle via qu
 - `leaf`: `broad-ovate` | `narrow-lance`
 - `form`: `tall-upright` | `compact-bushy`
 - `cam`: `studio-34` | `capitulum` | `involucre` | `top-down` | `profile`
+- `mode`: `breeding` | `explorer` | `codex`
 
 ---
 
@@ -84,16 +82,26 @@ You can deep-link directly to any specimen configuration and camera angle via qu
 
 ```text
 src/
-├── plant/                  # Pure Three.js procedural Asteraceae generator (phenotype -> 3D group)
+├── plant/                  # Pure Three.js procedural Asteraceae generator (zero gameplay imports)
 │   ├── phenotype.ts        # Centralized 5-trait phenotype types, metadata & specimen codes
 │   ├── buildWunderdaisy.ts # Top-level deterministic specimen builder & bounding metrics
 │   ├── materials.ts        # Calibrated PBR botanical materials
-│   ├── textures.ts         # Procedural 2D canvas albedo, bump & roughness maps
+│   ├── textures.ts         # Memoized procedural 2D canvas albedo, bump & roughness maps
 │   ├── random.ts           # Deterministic Mulberry32 + FNV-1a seeded PRNG
 │   └── geometry/           # Reusable generators for stems, leaves, bracts, ray & disk florets
 ├── viewer/                 # Framework-agnostic Three.js studio scene & React viewport wrapper
+├── genetics/               # 5-locus Mendelian inheritance, Punnett math & strategy hints
+├── varieties/              # 14 W. mirabellia cultivar profiles & trait-use correlation notes
+├── contracts/              # 10-contract campaign, endless generator & solvability validator
+├── state/                  # Game state reducer, Clone Tray lifecycle & localStorage persistence
+├── components/
+│   ├── layout/             # PortalHeader top-level mode switcher & status badges
+│   ├── explorer/           # Extracted standalone 5-trait TraitExplorerView
+│   ├── workbench/          # 3D Breeding Workbench (Brief, Slot Cards, Pollination Deck, Clone Tray, Modal)
+│   ├── genetics/           # Live Punnett & Odds drawer, Mendelian Botany Manual modal
+│   └── codex/              # Herbarium Codex with 3D cultivar inspector & variety profiles
 ├── styles/                 # 1999-2001 dotcom-era retro-futurist terminal chrome CSS
-└── App.tsx                 # Application shell & Trait Explorer controls
+└── App.tsx                 # Portal shell, URL deep-linking & state persistence
 ```
 
-For the full multi-slice roadmap, genetics specification, and model execution recommendations, see **[`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md)**.
+For the genetics specification and design notes, see **[`IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md)**.

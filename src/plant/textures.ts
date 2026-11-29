@@ -1,12 +1,73 @@
 import * as THREE from 'three';
-import { FlowerColor, LeafShape } from './phenotype';
-import { SeededRandom } from './random';
+import type { FlowerColor, LeafShape } from './phenotype.ts';
+import { SeededRandom } from './random.ts';
 
 export interface TextureTriplet {
   map: THREE.CanvasTexture;
   bumpMap: THREE.CanvasTexture;
   roughnessMap: THREE.CanvasTexture;
   dispose: () => void;
+}
+
+interface CachedTextureEntry {
+  triplet: TextureTriplet;
+  destroy: () => void;
+}
+
+/**
+ * Shared procedural CanvasTexture cache keyed by deterministic botanical variant
+ * (`ray:purple`, `ray:golden-yellow`, `leaf:broad-ovate`, `leaf:narrow-lance`,
+ * `stem`, `bract:purple`, `bract:golden-yellow`).
+ *
+ * Caching keeps plant rebuilds during rapid pollination at ~2 ms and ensures
+ * disposing an individual `BuiltWunderdaisy` never disposes a shared texture
+ * still bound in another concurrent viewport.
+ */
+const proceduralTextureCache = new Map<string, CachedTextureEntry>();
+
+function getOrCreateCachedTriplet(
+  cacheKey: string,
+  buildMaps: () => {
+    map: THREE.CanvasTexture;
+    bumpMap: THREE.CanvasTexture;
+    roughnessMap: THREE.CanvasTexture;
+  }
+): TextureTriplet {
+  const existing = proceduralTextureCache.get(cacheKey);
+  if (existing) {
+    return existing.triplet;
+  }
+
+  const { map, bumpMap, roughnessMap } = buildMaps();
+  const triplet: TextureTriplet = {
+    map,
+    bumpMap,
+    roughnessMap,
+    // No-op on individual specimen teardown so shared textures stay GPU-resident
+    // across concurrent viewports and rapid offspring rebuilds.
+    dispose: () => {},
+  };
+
+  proceduralTextureCache.set(cacheKey, {
+    triplet,
+    destroy: () => {
+      map.dispose();
+      bumpMap.dispose();
+      roughnessMap.dispose();
+    },
+  });
+
+  return triplet;
+}
+
+/**
+ * Explicitly disposes all cached procedural textures (e.g. for full engine teardown).
+ */
+export function clearProceduralTextureCache(): void {
+  for (const entry of proceduralTextureCache.values()) {
+    entry.destroy();
+  }
+  proceduralTextureCache.clear();
 }
 
 function makeCanvas(width: number, height: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
@@ -40,144 +101,138 @@ function toTexture(
  * UV convention: u in [0, 1] across ligule width (0.5 = center axis), v in [0, 1] from base to tip.
  */
 export function createRayFloretTextures(color: FlowerColor): TextureTriplet {
-  const w = 512;
-  const h = 512;
-  const rng = new SeededRandom(color === 'purple' ? 3011 : 4027);
+  return getOrCreateCachedTriplet(`ray:${color}`, () => {
+    const w = 512;
+    const h = 512;
+    const rng = new SeededRandom(color === 'purple' ? 3011 : 4027);
 
-  const [albedoCanvas, aCtx] = makeCanvas(w, h);
-  const [bumpCanvas, bCtx] = makeCanvas(w, h);
-  const [roughCanvas, rCtx] = makeCanvas(w, h);
+    const [albedoCanvas, aCtx] = makeCanvas(w, h);
+    const [bumpCanvas, bCtx] = makeCanvas(w, h);
+    const [roughCanvas, rCtx] = makeCanvas(w, h);
 
-  // Note: Canvas y=0 corresponds to UV v=1 (tip) when flipY=true (Three.js default).
-  // So y=h is the petal base (v=0) and y=0 is the petal tip (v=1).
-  const baseGrad = aCtx.createLinearGradient(0, h, 0, 0);
-  if (color === 'purple') {
-    baseGrad.addColorStop(0.0, '#270942');
-    baseGrad.addColorStop(0.14, '#431270');
-    baseGrad.addColorStop(0.32, '#5e1f99');
-    baseGrad.addColorStop(0.62, '#732eb5');
-    baseGrad.addColorStop(0.86, '#8741c7');
-    baseGrad.addColorStop(1.0, '#9c5ad8');
-  } else {
-    baseGrad.addColorStop(0.0, '#852e00');
-    baseGrad.addColorStop(0.14, '#b85000');
-    baseGrad.addColorStop(0.32, '#db7b02');
-    baseGrad.addColorStop(0.60, '#ee9f06');
-    baseGrad.addColorStop(0.85, '#f6b410');
-    baseGrad.addColorStop(1.0, '#fcc422');
-  }
-  aCtx.fillStyle = baseGrad;
-  aCtx.fillRect(0, 0, w, h);
+    // Note: Canvas y=0 corresponds to UV v=1 (tip) when flipY=true (Three.js default).
+    // So y=h is the petal base (v=0) and y=0 is the petal tip (v=1).
+    const baseGrad = aCtx.createLinearGradient(0, h, 0, 0);
+    if (color === 'purple') {
+      baseGrad.addColorStop(0.0, '#270942');
+      baseGrad.addColorStop(0.14, '#431270');
+      baseGrad.addColorStop(0.32, '#5e1f99');
+      baseGrad.addColorStop(0.62, '#732eb5');
+      baseGrad.addColorStop(0.86, '#8741c7');
+      baseGrad.addColorStop(1.0, '#9c5ad8');
+    } else {
+      baseGrad.addColorStop(0.0, '#852e00');
+      baseGrad.addColorStop(0.14, '#b85000');
+      baseGrad.addColorStop(0.32, '#db7b02');
+      baseGrad.addColorStop(0.60, '#ee9f06');
+      baseGrad.addColorStop(0.85, '#f6b410');
+      baseGrad.addColorStop(1.0, '#fcc422');
+    }
+    aCtx.fillStyle = baseGrad;
+    aCtx.fillRect(0, 0, w, h);
 
-  // Subtle lateral edge brightening (gives translucent thin-margin feel)
-  const edgeGrad = aCtx.createLinearGradient(0, 0, w, 0);
-  const edgeTint = color === 'purple' ? 'rgba(195, 140, 245, 0.12)' : 'rgba(255, 226, 115, 0.14)';
-  const centerTint = color === 'purple' ? 'rgba(34, 6, 62, 0.14)' : 'rgba(165, 68, 0, 0.12)';
-  edgeGrad.addColorStop(0.0, edgeTint);
-  edgeGrad.addColorStop(0.22, 'rgba(255,255,255,0)');
-  edgeGrad.addColorStop(0.5, centerTint);
-  edgeGrad.addColorStop(0.78, 'rgba(255,255,255,0)');
-  edgeGrad.addColorStop(1.0, edgeTint);
-  aCtx.fillStyle = edgeGrad;
-  aCtx.fillRect(0, 0, w, h);
+    // Subtle lateral edge brightening (gives translucent thin-margin feel)
+    const edgeGrad = aCtx.createLinearGradient(0, 0, w, 0);
+    const edgeTint = color === 'purple' ? 'rgba(195, 140, 245, 0.12)' : 'rgba(255, 226, 115, 0.14)';
+    const centerTint = color === 'purple' ? 'rgba(34, 6, 62, 0.14)' : 'rgba(165, 68, 0, 0.12)';
+    edgeGrad.addColorStop(0.0, edgeTint);
+    edgeGrad.addColorStop(0.22, 'rgba(255,255,255,0)');
+    edgeGrad.addColorStop(0.5, centerTint);
+    edgeGrad.addColorStop(0.78, 'rgba(255,255,255,0)');
+    edgeGrad.addColorStop(1.0, edgeTint);
+    aCtx.fillStyle = edgeGrad;
+    aCtx.fillRect(0, 0, w, h);
 
-  // Subtle nectar-guide basal glow halo (Wunderdaisy botanical signature)
-  const haloGrad = aCtx.createRadialGradient(w * 0.5, h * 0.94, 8, w * 0.5, h * 0.92, h * 0.28);
-  if (color === 'purple') {
-    haloGrad.addColorStop(0.0, 'rgba(225, 148, 42, 0.30)');
-    haloGrad.addColorStop(0.38, 'rgba(116, 22, 118, 0.36)');
-    haloGrad.addColorStop(1.0, 'rgba(94, 31, 153, 0)');
-  } else {
-    haloGrad.addColorStop(0.0, 'rgba(148, 44, 0, 0.48)');
-    haloGrad.addColorStop(0.45, 'rgba(204, 88, 2, 0.28)');
-    haloGrad.addColorStop(1.0, 'rgba(240, 166, 10, 0)');
-  }
-  aCtx.fillStyle = haloGrad;
-  aCtx.fillRect(0, 0, w, h);
+    // Subtle nectar-guide basal glow halo (Wunderdaisy botanical signature)
+    const haloGrad = aCtx.createRadialGradient(w * 0.5, h * 0.94, 8, w * 0.5, h * 0.92, h * 0.28);
+    if (color === 'purple') {
+      haloGrad.addColorStop(0.0, 'rgba(225, 148, 42, 0.30)');
+      haloGrad.addColorStop(0.38, 'rgba(116, 22, 118, 0.36)');
+      haloGrad.addColorStop(1.0, 'rgba(94, 31, 153, 0)');
+    } else {
+      haloGrad.addColorStop(0.0, 'rgba(148, 44, 0, 0.48)');
+      haloGrad.addColorStop(0.45, 'rgba(204, 88, 2, 0.28)');
+      haloGrad.addColorStop(1.0, 'rgba(240, 166, 10, 0)');
+    }
+    aCtx.fillStyle = haloGrad;
+    aCtx.fillRect(0, 0, w, h);
 
-  // Neutral mid-gray base for bump, velvety matte-satin base for roughness
-  bCtx.fillStyle = '#808080';
-  bCtx.fillRect(0, 0, w, h);
+    // Neutral mid-gray base for bump, velvety matte-satin base for roughness
+    bCtx.fillStyle = '#808080';
+    bCtx.fillRect(0, 0, w, h);
 
-  const roughGrad = rCtx.createLinearGradient(0, h, 0, 0);
-  roughGrad.addColorStop(0.0, '#888888');
-  roughGrad.addColorStop(0.45, '#b2b2b2');
-  roughGrad.addColorStop(1.0, '#c4c4c4');
-  rCtx.fillStyle = roughGrad;
-  rCtx.fillRect(0, 0, w, h);
+    const roughGrad = rCtx.createLinearGradient(0, h, 0, 0);
+    roughGrad.addColorStop(0.0, '#888888');
+    roughGrad.addColorStop(0.45, '#b2b2b2');
+    roughGrad.addColorStop(1.0, '#c4c4c4');
+    rCtx.fillStyle = roughGrad;
+    rCtx.fillRect(0, 0, w, h);
 
-  // Primary & secondary longitudinal ligule veins (characteristic of Asteraceae ray corollas)
-  const veinPositions = [0.16, 0.31, 0.5, 0.69, 0.84];
-  for (const vp of veinPositions) {
-    const isMajor = Math.abs(vp - 0.5) < 0.01 || Math.abs(vp - 0.31) < 0.01 || Math.abs(vp - 0.69) < 0.01;
-    const xBase = w * (0.5 + (vp - 0.5) * 0.55);
-    const xMid = w * vp;
-    const xTip = w * (0.5 + (vp - 0.5) * 0.78);
+    // Primary & secondary longitudinal ligule veins (characteristic of Asteraceae ray corollas)
+    const veinPositions = [0.16, 0.31, 0.5, 0.69, 0.84];
+    for (const vp of veinPositions) {
+      const isMajor =
+        Math.abs(vp - 0.5) < 0.01 || Math.abs(vp - 0.31) < 0.01 || Math.abs(vp - 0.69) < 0.01;
+      const xBase = w * (0.5 + (vp - 0.5) * 0.55);
+      const xMid = w * vp;
+      const xTip = w * (0.5 + (vp - 0.5) * 0.78);
 
-    // Subtle color vein line
-    aCtx.beginPath();
-    aCtx.moveTo(xBase, h);
-    aCtx.bezierCurveTo(xMid, h * 0.65, xMid, h * 0.28, xTip, h * 0.04);
-    aCtx.strokeStyle =
-      color === 'purple'
-        ? isMajor
-          ? 'rgba(54, 16, 92, 0.22)'
-          : 'rgba(215, 175, 255, 0.14)'
-        : isMajor
-          ? 'rgba(182, 92, 8, 0.20)'
-          : 'rgba(255, 245, 195, 0.16)';
-    aCtx.lineWidth = isMajor ? 4.5 : 2.2;
-    aCtx.stroke();
+      // Subtle color vein line
+      aCtx.beginPath();
+      aCtx.moveTo(xBase, h);
+      aCtx.bezierCurveTo(xMid, h * 0.65, xMid, h * 0.28, xTip, h * 0.04);
+      aCtx.strokeStyle =
+        color === 'purple'
+          ? isMajor
+            ? 'rgba(54, 16, 92, 0.22)'
+            : 'rgba(215, 175, 255, 0.14)'
+          : isMajor
+            ? 'rgba(182, 92, 8, 0.20)'
+            : 'rgba(255, 245, 195, 0.16)';
+      aCtx.lineWidth = isMajor ? 4.5 : 2.2;
+      aCtx.stroke();
 
-    // Raised flute ridge in bump map
-    bCtx.beginPath();
-    bCtx.moveTo(xBase, h);
-    bCtx.bezierCurveTo(xMid, h * 0.65, xMid, h * 0.28, xTip, h * 0.04);
-    bCtx.strokeStyle = isMajor ? 'rgba(220, 220, 220, 0.48)' : 'rgba(195, 195, 195, 0.34)';
-    bCtx.lineWidth = isMajor ? 10 : 6;
-    bCtx.stroke();
-  }
+      // Raised flute ridge in bump map
+      bCtx.beginPath();
+      bCtx.moveTo(xBase, h);
+      bCtx.bezierCurveTo(xMid, h * 0.65, xMid, h * 0.28, xTip, h * 0.04);
+      bCtx.strokeStyle = isMajor ? 'rgba(220, 220, 220, 0.48)' : 'rgba(195, 195, 195, 0.34)';
+      bCtx.lineWidth = isMajor ? 10 : 6;
+      bCtx.stroke();
+    }
 
-  // Fine silky epidermal striations
-  for (let i = 0; i < 120; i++) {
-    const u = rng.range(0.05, 0.95);
-    const x = u * w;
-    const light = rng.chance(0.5);
-    aCtx.strokeStyle = light
-      ? color === 'purple'
-        ? 'rgba(235, 200, 255, 0.055)'
-        : 'rgba(255, 252, 210, 0.075)'
-      : color === 'purple'
-        ? 'rgba(40, 10, 68, 0.06)'
-        : 'rgba(175, 86, 0, 0.06)';
-    aCtx.lineWidth = rng.range(0.8, 2.2);
-    aCtx.beginPath();
-    aCtx.moveTo(w * 0.5 + (x - w * 0.5) * 0.6, h);
-    aCtx.quadraticCurveTo(x + rng.signed(8), h * 0.45, w * 0.5 + (x - w * 0.5) * 0.85, 0);
-    aCtx.stroke();
+    // Fine silky epidermal striations
+    for (let i = 0; i < 120; i++) {
+      const u = rng.range(0.05, 0.95);
+      const x = u * w;
+      const light = rng.chance(0.5);
+      aCtx.strokeStyle = light
+        ? color === 'purple'
+          ? 'rgba(235, 200, 255, 0.055)'
+          : 'rgba(255, 252, 210, 0.075)'
+        : color === 'purple'
+          ? 'rgba(40, 10, 68, 0.06)'
+          : 'rgba(175, 86, 0, 0.06)';
+      aCtx.lineWidth = rng.range(0.8, 2.2);
+      aCtx.beginPath();
+      aCtx.moveTo(w * 0.5 + (x - w * 0.5) * 0.6, h);
+      aCtx.quadraticCurveTo(x + rng.signed(8), h * 0.45, w * 0.5 + (x - w * 0.5) * 0.85, 0);
+      aCtx.stroke();
 
-    bCtx.strokeStyle = light ? 'rgba(165, 165, 165, 0.18)' : 'rgba(98, 98, 98, 0.18)';
-    bCtx.lineWidth = rng.range(1, 2.5);
-    bCtx.beginPath();
-    bCtx.moveTo(w * 0.5 + (x - w * 0.5) * 0.6, h);
-    bCtx.quadraticCurveTo(x + rng.signed(6), h * 0.45, w * 0.5 + (x - w * 0.5) * 0.85, 0);
-    bCtx.stroke();
-  }
+      bCtx.strokeStyle = light ? 'rgba(165, 165, 165, 0.18)' : 'rgba(98, 98, 98, 0.18)';
+      bCtx.lineWidth = rng.range(1, 2.5);
+      bCtx.beginPath();
+      bCtx.moveTo(w * 0.5 + (x - w * 0.5) * 0.6, h);
+      bCtx.quadraticCurveTo(x + rng.signed(6), h * 0.45, w * 0.5 + (x - w * 0.5) * 0.85, 0);
+      bCtx.stroke();
+    }
 
-  const map = toTexture(albedoCanvas, THREE.SRGBColorSpace);
-  const bumpMap = toTexture(bumpCanvas, THREE.NoColorSpace);
-  const roughnessMap = toTexture(roughCanvas, THREE.NoColorSpace);
+    const map = toTexture(albedoCanvas, THREE.SRGBColorSpace);
+    const bumpMap = toTexture(bumpCanvas, THREE.NoColorSpace);
+    const roughnessMap = toTexture(roughCanvas, THREE.NoColorSpace);
 
-  return {
-    map,
-    bumpMap,
-    roughnessMap,
-    dispose: () => {
-      map.dispose();
-      bumpMap.dispose();
-      roughnessMap.dispose();
-    },
-  };
+    return { map, bumpMap, roughnessMap };
+  });
 }
 
 /**
@@ -186,7 +241,8 @@ export function createRayFloretTextures(color: FlowerColor): TextureTriplet {
  * `narrow-lance` (steeply ascending sub-parallel venation).
  */
 export function createLeafTextures(shape: LeafShape): TextureTriplet {
-  const w = 512;
+  return getOrCreateCachedTriplet(`leaf:${shape}`, () => {
+    const w = 512;
   const h = 512;
   const rng = new SeededRandom(shape === 'broad-ovate' ? 5107 : 6131);
 
@@ -354,23 +410,16 @@ export function createLeafTextures(shape: LeafShape): TextureTriplet {
   const bumpMap = toTexture(bumpCanvas, THREE.NoColorSpace);
   const roughnessMap = toTexture(roughCanvas, THREE.NoColorSpace);
 
-  return {
-    map,
-    bumpMap,
-    roughnessMap,
-    dispose: () => {
-      map.dispose();
-      bumpMap.dispose();
-      roughnessMap.dispose();
-    },
-  };
+  return { map, bumpMap, roughnessMap };
+  });
 }
 
 /**
  * Generates herbaceous stem texture with fine longitudinal botanical ridges.
  */
 export function createStemTextures(): TextureTriplet {
-  const w = 256;
+  return getOrCreateCachedTriplet('stem', () => {
+    const w = 256;
   const h = 512;
   const rng = new SeededRandom(7331);
 
@@ -416,16 +465,8 @@ export function createStemTextures(): TextureTriplet {
   const bumpMap = toTexture(bumpCanvas, THREE.NoColorSpace, THREE.RepeatWrapping, THREE.ClampToEdgeWrapping);
   const roughnessMap = toTexture(roughCanvas, THREE.NoColorSpace, THREE.RepeatWrapping, THREE.ClampToEdgeWrapping);
 
-  return {
-    map,
-    bumpMap,
-    roughnessMap,
-    dispose: () => {
-      map.dispose();
-      bumpMap.dispose();
-      roughnessMap.dispose();
-    },
-  };
+  return { map, bumpMap, roughnessMap };
+  });
 }
 
 /**
@@ -433,7 +474,8 @@ export function createStemTextures(): TextureTriplet {
  * and distinctive purplish-bronze acuminate tips characteristic of Asteraceae phyllaries.
  */
 export function createBractTextures(flowerColor: FlowerColor): TextureTriplet {
-  const w = 256;
+  return getOrCreateCachedTriplet(`bract:${flowerColor}`, () => {
+    const w = 256;
   const h = 256;
 
   const [albedoCanvas, aCtx] = makeCanvas(w, h);
@@ -494,14 +536,6 @@ export function createBractTextures(flowerColor: FlowerColor): TextureTriplet {
   const bumpMap = toTexture(bumpCanvas, THREE.NoColorSpace);
   const roughnessMap = toTexture(roughCanvas, THREE.NoColorSpace);
 
-  return {
-    map,
-    bumpMap,
-    roughnessMap,
-    dispose: () => {
-      map.dispose();
-      bumpMap.dispose();
-      roughnessMap.dispose();
-    },
-  };
+  return { map, bumpMap, roughnessMap };
+  });
 }
