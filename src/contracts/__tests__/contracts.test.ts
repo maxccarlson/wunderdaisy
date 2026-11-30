@@ -2,8 +2,12 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { mixSeed, SeededRandom } from '../../plant/random.ts';
+import { formatSpecimenCode, isDefaultPhenotype } from '../../plant/phenotype.ts';
 import {
   createSpecimen,
+  genotypesEqual,
+  getLocusDefinition,
+  getLocusZygosity,
   isDominantPhenotypeValue,
   matchesTargetTraits,
   TRAIT_KEYS,
@@ -15,9 +19,13 @@ import {
 } from '../../varieties/catalog.ts';
 import { CAMPAIGN_CONTRACTS, generateEndlessContract } from '../campaign.ts';
 import {
+  generateCampaignWildStockPair,
   generateStartingPair,
+  resolveCampaignContractForPool,
+  selectRandomParentPair,
   validateContractTargets,
   verifyContractPairSolvable,
+  verifyContractPoolSolvable,
 } from '../generator.ts';
 import type { ContractDefinition } from '../types.ts';
 
@@ -227,5 +235,119 @@ describe('Campaign & Endless Contracts + Solvability Property Tests', () => {
     const preSolvedReport = verifyContractPairSolvable(CAMPAIGN_CONTRACTS[0], preSolved, allDomB);
     assert.equal(preSolvedReport.valid, false);
     assert.equal(preSolvedReport.parentAMatchesTarget, true);
+  });
+
+  it('generates Contract 1 campaign wild stocks as WD-PU-LG-BR-OV-TU with varying TT/Tt and full recessive coverage across 1,000 seeds', () => {
+    for (let s = 1; s <= 1000; s++) {
+      const rng = new SeededRandom(mixSeed(s * 104729, 'campaign-wild'));
+      const [stockA, stockB] = generateCampaignWildStockPair(rng);
+
+      assert.equal(formatSpecimenCode(stockA.phenotype), 'WD-PU-LG-BR-OV-TU');
+      assert.equal(formatSpecimenCode(stockB.phenotype), 'WD-PU-LG-BR-OV-TU');
+      assert.equal(isDefaultPhenotype(stockA.phenotype), true);
+      assert.equal(isDefaultPhenotype(stockB.phenotype), true);
+      assert.equal(genotypesEqual(stockA.genotype, stockB.genotype), false);
+
+      let hetA = 0;
+      let hetB = 0;
+      for (const key of TRAIT_KEYS) {
+        const zygA = getLocusZygosity(stockA.genotype[key]);
+        const zygB = getLocusZygosity(stockB.genotype[key]);
+        assert.notEqual(zygA, 'homozygous-recessive');
+        assert.notEqual(zygB, 'homozygous-recessive');
+        if (zygA === 'heterozygous') hetA += 1;
+        if (zygB === 'heterozygous') hetB += 1;
+
+        // Every recessive allele must appear at least once across the two wild stocks
+        const rec = getLocusDefinition(key).recessiveAllele;
+        const hasRec =
+          stockA.genotype[key].includes(rec as never) ||
+          stockB.genotype[key].includes(rec as never);
+        assert.equal(hasRec, true, `Seed ${s} missing recessive allele '${rec}'`);
+      }
+
+      assert.ok(hetA >= 1 && hetA <= 4, `Stock A expected 1..4 het loci, got ${hetA}`);
+      assert.ok(hetB >= 1 && hetB <= 4, `Stock B expected 1..4 het loci, got ${hetB}`);
+
+      // Contract 1 must always be solvable from this pair
+      assert.equal(verifyContractPairSolvable(CAMPAIGN_CONTRACTS[0], stockA, stockB).valid, true);
+    }
+  });
+
+  it('adapts future campaign contract targets when permanent stock already matches curated traits', () => {
+    const rng = new SeededRandom(20261129);
+    const [wildA, wildB] = generateCampaignWildStockPair(rng);
+
+    // No conflict for Contract 2 with just wild stock (wild stock is large, not small)
+    const untouched = resolveCampaignContractForPool(CAMPAIGN_CONTRACTS[1], [wildA, wildB], rng);
+    assert.deepEqual(untouched.targetTraits, CAMPAIGN_CONTRACTS[1].targetTraits);
+    assert.equal(untouched.adaptedTargetNote, undefined);
+
+    // Deliver a Contract 1 specimen that ALSO happens to be Small + Tall & Upright (pre-solving Contract 2)
+    const preSolvingC2 = createSpecimen({
+      id: 'perm-c1-overlap',
+      label: 'WM-01',
+      seed: 4242,
+      genotype: {
+        flowerColor: ['c', 'c'],
+        flowerHeadSize: ['s', 's'],
+        rayFloretShape: ['R', 'r'],
+        leafShape: ['L', 'l'],
+        plantForm: ['F', 'f'],
+      },
+      generation: 2,
+      origin: 'cultivar',
+      parentIds: null,
+      varietyId: 'saffron-balm',
+    });
+
+    const poolWithOverlap = [wildA, wildB, preSolvingC2];
+    assert.equal(
+      verifyContractPoolSolvable(CAMPAIGN_CONTRACTS[1].targetTraits, poolWithOverlap).valid,
+      false
+    );
+
+    const adaptedC2 = resolveCampaignContractForPool(CAMPAIGN_CONTRACTS[1], poolWithOverlap, rng);
+    assert.equal(adaptedC2.id, CAMPAIGN_CONTRACTS[1].id);
+    assert.equal(adaptedC2.varietyId, CAMPAIGN_CONTRACTS[1].varietyId);
+    assert.ok(adaptedC2.adaptedTargetNote, 'Expected an adaptation note when targetTraits expand');
+    // Must still preserve Contract 2's curated base traits while adding >=1 differentiating trait
+    assert.equal(adaptedC2.targetTraits.flowerHeadSize, 'small');
+    assert.equal(adaptedC2.targetTraits.plantForm, 'tall-upright');
+    assert.equal(verifyContractPoolSolvable(adaptedC2.targetTraits, poolWithOverlap).valid, true);
+
+    // Even if a specimen in permanent stock already matches all 5 traits of Contract 10 (Sovereign Crown)
+    const preSolvingC10 = createSpecimen({
+      id: 'perm-c10-overlap',
+      label: 'WM-09',
+      seed: 9999,
+      genotype: {
+        flowerColor: ['c', 'c'],
+        flowerHeadSize: ['S', 's'],
+        rayFloretShape: ['R', 'R'],
+        leafShape: ['l', 'l'],
+        plantForm: ['F', 'F'],
+      },
+      generation: 3,
+      origin: 'cultivar',
+      parentIds: null,
+      varietyId: 'indigo-flaxstem',
+    });
+    const poolWithC10Overlap = [wildA, wildB, preSolvingC2, preSolvingC10];
+    const adaptedC10 = resolveCampaignContractForPool(
+      CAMPAIGN_CONTRACTS[9],
+      poolWithC10Overlap,
+      rng
+    );
+    assert.ok(adaptedC10.adaptedTargetNote);
+    assert.equal(verifyContractPoolSolvable(adaptedC10.targetTraits, poolWithC10Overlap).valid, true);
+
+    // selectRandomParentPair always returns 2 distinct specimens from the permanent pool
+    for (let i = 0; i < 40; i++) {
+      const [pickA, pickB] = selectRandomParentPair(poolWithC10Overlap, rng);
+      assert.notEqual(pickA.id, pickB.id);
+      assert.ok(poolWithC10Overlap.some((s) => s.id === pickA.id));
+      assert.ok(poolWithC10Overlap.some((s) => s.id === pickB.id));
+    }
   });
 });

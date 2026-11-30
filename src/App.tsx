@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useReducer, useState } from 'react';
 import { HerbariumCodexView } from './components/codex/HerbariumCodexView';
 import { TraitExplorerView } from './components/explorer/TraitExplorerView';
 import { PortalHeader } from './components/layout/PortalHeader';
+import { WelcomeModal } from './components/layout/WelcomeModal';
 import { BreedingWorkbenchView } from './components/workbench/BreedingWorkbenchView';
 import { CAMPAIGN_CONTRACTS } from './contracts/campaign';
 import {
@@ -16,7 +17,14 @@ import {
   GameState,
   getUnlockedVarietyIds,
 } from './state/gameState';
-import { clearSavedGameState, loadOrCreateGameState, saveGameState } from './state/storage';
+import {
+  clearSavedGameState,
+  clearWelcomeModalSeen,
+  hasSeenWelcomeModal,
+  loadOrCreateGameState,
+  markWelcomeModalSeen,
+  saveGameState,
+} from './state/storage';
 import { VARIETY_CATALOG } from './varieties/catalog';
 import { CameraPreset } from './viewer/BotanicalStudioScene';
 
@@ -101,11 +109,26 @@ export function App() {
     initialUrl.phenotype
   );
   const [explorerCamera, setExplorerCamera] = useState<CameraPreset>(initialUrl.camera);
+  const [welcomeOpen, setWelcomeOpen] = useState<boolean>(
+    () =>
+      !hasSeenWelcomeModal() &&
+      initialUrl.requestedMode !== 'explorer' &&
+      initialUrl.requestedMode !== 'codex'
+  );
 
   // Persist game state changes to versioned localStorage
   useEffect(() => {
     saveGameState(gameState);
   }, [gameState]);
+
+  const handleCloseWelcome = useCallback(() => {
+    markWelcomeModalSeen();
+    setWelcomeOpen(false);
+  }, []);
+
+  const handleOpenWelcome = useCallback(() => {
+    setWelcomeOpen(true);
+  }, []);
 
   const handleTraitChange = useCallback(
     <K extends TraitKey>(trait: K, value: WunderdaisyPhenotype[K]) => {
@@ -128,6 +151,7 @@ export function App() {
 
   const handleResetSave = useCallback(() => {
     clearSavedGameState();
+    clearWelcomeModalSeen();
     dispatch({ type: 'RESET_SAVE', seed: createRuntimeSeed() });
   }, []);
 
@@ -141,6 +165,7 @@ export function App() {
       <PortalHeader
         activeMode={gameState.activeMode}
         onSelectMode={handleModeSelect}
+        onOpenWelcome={handleOpenWelcome}
         contractNumber={gameState.activeContract.contractNumber}
         totalCampaignContracts={CAMPAIGN_CONTRACTS.length}
         isEndlessMode={gameState.isEndlessMode}
@@ -180,6 +205,8 @@ export function App() {
           maxccarlson/wunderdaisy
         </a>
       </footer>
+
+      {welcomeOpen ? <WelcomeModal onClose={handleCloseWelcome} /> : null}
     </div>
   );
 }

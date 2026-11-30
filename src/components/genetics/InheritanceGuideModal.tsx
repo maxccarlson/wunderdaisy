@@ -53,7 +53,9 @@ export function InheritanceGuideModal({ onClose }: InheritanceGuideModalProps) {
               </li>
               <li>
                 <strong>Vegetative cloning</strong>: an exact copy of genotype and appearance.
-                Clones are working stock for the current contract and are wiped on delivery.
+                Temporary working cuttings are cleared on delivery, while in Campaign mode your
+                original wild stocks and delivered cultivars remain permanently banked in the Clone
+                Tray.
               </li>
             </ul>
           </section>

@@ -86,7 +86,7 @@ export interface LocusDefinition<K extends TraitKey = TraitKey> {
   recessiveLabel: string;
 }
 
-export type SpecimenOrigin = 'wild-stock' | 'cross' | 'self' | 'clone';
+export type SpecimenOrigin = 'wild-stock' | 'cross' | 'self' | 'clone' | 'cultivar';
 
 export interface Specimen {
   id: string;
@@ -98,6 +98,8 @@ export interface Specimen {
   origin: SpecimenOrigin;
   /** Sexual parent IDs (`[A, B]` for cross, `[P, P]` for self); `null` for wild stock and vegetative clones. */
   parentIds: [string, string] | null;
+  /** Optional catalog variety ID for permanently banked delivered campaign cultivars. */
+  varietyId?: string;
 }
 
 export type TargetTraits = Partial<WunderdaisyPhenotype>;

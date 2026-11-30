@@ -32,6 +32,8 @@ export interface ContractDefinition {
   correlationNote: string;
   completionMessage: string;
   pedagogicalFocus: string;
+  /** Optional lab note when sought traits were recalculated from the permanent campaign stock. */
+  adaptedTargetNote?: string;
 }
 
 export interface MissingAlleleIssue {
@@ -44,6 +46,13 @@ export interface ContractSolvabilityReport {
   valid: boolean;
   parentAMatchesTarget: boolean;
   parentBMatchesTarget: boolean;
+  missingAlleles: readonly MissingAlleleIssue[];
+  reasons: readonly string[];
+}
+
+export interface ContractPoolSolvabilityReport {
+  valid: boolean;
+  matchingSpecimenIds: readonly string[];
   missingAlleles: readonly MissingAlleleIssue[];
   reasons: readonly string[];
 }

@@ -1,5 +1,5 @@
 /**
- * Versioned `localStorage` persistence helpers for Wunderdaisy (`wunderdaisy.save.v1`).
+ * Versioned `localStorage` persistence helpers for Wunderdaisy (`wunderdaisy.save.v2`).
  *
  * Designed to degrade gracefully when `localStorage` is unavailable, restricted,
  * full, or contains corrupted / incompatible JSON payloads.
@@ -12,8 +12,9 @@ import {
   type GameState,
 } from './gameState.ts';
 
-export const STORAGE_KEY = 'wunderdaisy.save.v1';
-export const STORAGE_VERSION = 1;
+export const STORAGE_KEY = 'wunderdaisy.save.v2';
+export const STORAGE_VERSION = 2;
+export const WELCOME_STORAGE_KEY = 'wunderdaisy.welcome.seen.v1';
 
 export interface StorageLike {
   getItem(key: string): string | null;
@@ -103,6 +104,12 @@ function isValidGameState(value: unknown): value is GameState {
   if (!Array.isArray(value.cloneTray) || !value.cloneTray.every(isValidSpecimen)) {
     return false;
   }
+  if (
+    !Array.isArray(value.campaignPermanentStock) ||
+    !value.campaignPermanentStock.every(isValidSpecimen)
+  ) {
+    return false;
+  }
   if (!Array.isArray(value.completedRecords)) {
     return false;
   }
@@ -184,4 +191,48 @@ export function loadOrCreateGameState(
     return loaded;
   }
   return createInitialGameState(fallbackSeed, initialMode);
+}
+
+/**
+ * Returns `true` if the player has already dismissed the first-visit welcome modal.
+ */
+export function hasSeenWelcomeModal(storage?: StorageLike | null): boolean {
+  const target = storage === undefined ? getDefaultStorage() : storage;
+  if (!target) return false;
+
+  try {
+    return target.getItem(WELCOME_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Marks the first-visit welcome modal as dismissed in localStorage.
+ */
+export function markWelcomeModalSeen(storage?: StorageLike | null): boolean {
+  const target = storage === undefined ? getDefaultStorage() : storage;
+  if (!target) return false;
+
+  try {
+    target.setItem(WELCOME_STORAGE_KEY, '1');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Clears the welcome modal dismissed flag (e.g., when resetting save data).
+ */
+export function clearWelcomeModalSeen(storage?: StorageLike | null): boolean {
+  const target = storage === undefined ? getDefaultStorage() : storage;
+  if (!target) return false;
+
+  try {
+    target.removeItem(WELCOME_STORAGE_KEY);
+    return true;
+  } catch {
+    return false;
+  }
 }

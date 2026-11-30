@@ -1,12 +1,19 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
+import { formatSpecimenCode } from '../../plant/phenotype.ts';
 import {
   createSpecimen,
+  getLocusDefinition,
   matchesTargetTraits,
+  TRAIT_KEYS,
 } from '../../genetics/mendel.ts';
+import type { WunderdaisyGenotype } from '../../genetics/types.ts';
 import { CAMPAIGN_CONTRACTS } from '../../contracts/campaign.ts';
-import { verifyContractPairSolvable } from '../../contracts/generator.ts';
+import {
+  verifyContractPairSolvable,
+  verifyContractPoolSolvable,
+} from '../../contracts/generator.ts';
 import {
   createInitialGameState,
   gameStateReducer,
@@ -15,8 +22,11 @@ import {
 } from '../gameState.ts';
 import {
   clearSavedGameState,
+  clearWelcomeModalSeen,
+  hasSeenWelcomeModal,
   loadGameState,
   loadOrCreateGameState,
+  markWelcomeModalSeen,
   saveGameState,
   STORAGE_KEY,
   type StorageLike,
@@ -37,14 +47,20 @@ function createMemoryStorage(): StorageLike & { store: Map<string, string> } {
 }
 
 describe('Game State Reducer (src/state/gameState.ts)', () => {
-  it('initializes at Contract 1 with a solvable, non-pre-solved starting pair', () => {
+  it('initializes at Contract 1 with two WD-PU-LG-BR-OV-TU wild stocks banked in campaign permanent stock', () => {
     const state = createInitialGameState(20261128);
     assert.equal(state.activeMode, 'breeding');
     assert.equal(state.campaignIndex, 0);
     assert.equal(state.activeContract.id, CAMPAIGN_CONTRACTS[0].id);
     assert.equal(state.offspring, null);
     assert.equal(state.cloneTray.length, 0);
+    assert.equal(state.campaignPermanentStock.length, 2);
     assert.equal(state.completedRecords.length, 0);
+
+    assert.equal(formatSpecimenCode(state.slotA.phenotype), 'WD-PU-LG-BR-OV-TU');
+    assert.equal(formatSpecimenCode(state.slotB.phenotype), 'WD-PU-LG-BR-OV-TU');
+    assert.equal(state.campaignPermanentStock[0].id, state.slotA.id);
+    assert.equal(state.campaignPermanentStock[1].id, state.slotB.id);
 
     const solvability = verifyContractPairSolvable(
       state.activeContract,
@@ -179,15 +195,35 @@ describe('Game State Reducer (src/state/gameState.ts)', () => {
     assert.equal(state.pendingCompletion, null);
     assert.equal(state.offspring, null);
     assert.equal(state.cloneTray.length, 0);
+    assert.equal(state.campaignPermanentStock.length, 3, 'Permanent stock holds 2 wild stocks + delivered cultivar');
     assert.equal(state.pollinationCount, 0);
     assert.equal(state.completedRecords.length, 1, 'Codex archive persists across contracts');
 
-    const nextSolvability = verifyContractPairSolvable(
-      state.activeContract,
-      state.slotA,
-      state.slotB
+    // Parents for Contract 2 are randomly selected from permanent stock
+    assert.notEqual(state.slotA.id, state.slotB.id);
+    assert.ok(state.campaignPermanentStock.some((s) => s.id === state.slotA.id));
+    assert.ok(state.campaignPermanentStock.some((s) => s.id === state.slotB.id));
+
+    // Permanent stock entries cannot be discarded, and can be loaded into parent slots
+    const permId = state.campaignPermanentStock[2].id;
+    const afterDiscardAttempt = gameStateReducer(state, {
+      type: 'DISCARD_CLONE',
+      cloneId: permId,
+    });
+    assert.equal(afterDiscardAttempt.campaignPermanentStock.length, 3);
+
+    const afterLoadPerm = gameStateReducer(state, {
+      type: 'LOAD_CLONE_TO_SLOT',
+      cloneId: permId,
+      targetSlot: 'slotA',
+    });
+    assert.equal(afterLoadPerm.slotA.id, permId);
+
+    const nextPoolSolvability = verifyContractPoolSolvable(
+      state.activeContract.targetTraits,
+      state.campaignPermanentStock
     );
-    assert.equal(nextSolvability.valid, true);
+    assert.equal(nextPoolSolvability.valid, true);
   });
 
   it('transitions smoothly from Campaign Contract 10 into Endless Mode', () => {
@@ -249,10 +285,111 @@ describe('Game State Reducer (src/state/gameState.ts)', () => {
       true
     );
 
-    // Return to unfinished Campaign Contract 1
+    // Return to unfinished Campaign Contract 1 — original wild stocks and permanent stock are preserved
     state = gameStateReducer(state, { type: 'TOGGLE_ENDLESS_MODE', enabled: false });
     assert.equal(state.isEndlessMode, false);
     assert.equal(state.activeContract.id, CAMPAIGN_CONTRACTS[0].id);
+    assert.equal(state.campaignPermanentStock.length, 2);
+    assert.equal(state.slotA.id, state.campaignPermanentStock[0].id);
+    assert.equal(state.slotB.id, state.campaignPermanentStock[1].id);
+  });
+
+  it('banks every campaign delivery across all 10 contracts, adapts overlapping targets, and keeps Endless Freeplay isolated', () => {
+    let state = createInitialGameState(424242);
+    const originalWildIds = state.campaignPermanentStock.map((s) => s.id);
+    assert.equal(originalWildIds.length, 2);
+
+    const synthesizeMatchingSpecimen = (contract: GameState['activeContract'], idx: number) => {
+      const genotype = {} as Record<string, readonly [string, string]>;
+      for (const key of TRAIT_KEYS) {
+        const locus = getLocusDefinition(key);
+        const desired = contract.targetTraits[key];
+        if (desired === undefined) {
+          // Deliberately introduce recessive combos on Contract 1 to exercise overlap adaptation
+          genotype[key] = idx === 0 && key === 'flowerHeadSize'
+            ? [locus.recessiveAllele, locus.recessiveAllele]
+            : [locus.dominantAllele, locus.recessiveAllele];
+        } else if (desired === locus.dominantPhenotype) {
+          genotype[key] = [locus.dominantAllele, locus.recessiveAllele];
+        } else {
+          genotype[key] = [locus.recessiveAllele, locus.recessiveAllele];
+        }
+      }
+      return createSpecimen({
+        id: `synth-${idx}`,
+        label: `F2-${idx}`,
+        seed: 10000 + idx,
+        genotype: genotype as unknown as WunderdaisyGenotype,
+        generation: 2,
+        origin: 'cross',
+        parentIds: [state.slotA.id, state.slotB.id],
+      });
+    };
+
+    for (let i = 0; i < CAMPAIGN_CONTRACTS.length; i++) {
+      assert.equal(state.isEndlessMode, false);
+      assert.equal(state.campaignIndex, i);
+      assert.equal(state.campaignPermanentStock.length, 2 + i);
+      assert.equal(
+        verifyContractPoolSolvable(
+          state.activeContract.targetTraits,
+          state.campaignPermanentStock
+        ).valid,
+        true,
+        `Campaign contract ${i + 1} must be solvable and not pre-solved by permanent stock`
+      );
+
+      if (i > 0) {
+        assert.notEqual(state.slotA.id, state.slotB.id);
+        assert.ok(state.campaignPermanentStock.some((s) => s.id === state.slotA.id));
+        assert.ok(state.campaignPermanentStock.some((s) => s.id === state.slotB.id));
+      }
+
+      // On Contract 2, our Contract 1 delivery was Small + Tall & Upright, so Contract 2 must adapt
+      if (i === 1) {
+        assert.ok(
+          state.activeContract.adaptedTargetNote,
+          'Expected Contract 2 to adapt when Contract 1 delivery already matched Small + Tall'
+        );
+      }
+
+      // Add a temporary cutting and deliver a matching offspring
+      state = gameStateReducer(state, { type: 'CLONE_SPECIMEN', source: 'slotA' });
+      assert.equal(state.cloneTray.length, 1);
+
+      state = {
+        ...state,
+        offspring: synthesizeMatchingSpecimen(state.activeContract, i),
+      };
+      state = gameStateReducer(state, { type: 'COMPLETE_CONTRACT', source: 'offspring' });
+      assert.equal(state.cloneTray.length, 0, 'Temporary working cuttings must clear on delivery');
+      assert.equal(state.campaignPermanentStock.length, 3 + i);
+      assert.equal(state.campaignPermanentStock[0].id, originalWildIds[0]);
+      assert.equal(state.campaignPermanentStock[1].id, originalWildIds[1]);
+
+      state = gameStateReducer(state, { type: 'ADVANCE_CONTRACT' });
+    }
+
+    // Now in Endless Mode after Contract 10: permanent stock is untouched and not loadable in Endless
+    assert.equal(state.isEndlessMode, true);
+    assert.equal(state.campaignCompleted, true);
+    const permanentCountAfterCampaign = state.campaignPermanentStock.length;
+    assert.equal(permanentCountAfterCampaign, 12);
+
+    // Loading a campaign permanent stock ID while in Endless Mode must be rejected
+    const blockedLoad = gameStateReducer(state, {
+      type: 'LOAD_CLONE_TO_SLOT',
+      cloneId: state.campaignPermanentStock[0].id,
+      targetSlot: 'slotA',
+    });
+    assert.ok(blockedLoad.lastError !== null);
+
+    // Completing an Endless contract must NOT modify campaignPermanentStock
+    const endlessWinner = synthesizeMatchingSpecimen(state.activeContract, 99);
+    state = { ...state, offspring: endlessWinner };
+    state = gameStateReducer(state, { type: 'COMPLETE_CONTRACT', source: 'offspring' });
+    assert.equal(state.campaignPermanentStock.length, permanentCountAfterCampaign);
+    assert.equal(state.cloneTray.length, 0);
   });
 });
 
@@ -317,5 +454,14 @@ describe('LocalStorage Persistence (src/state/storage.ts)', () => {
     assert.equal(reset.campaignIndex, 0);
     assert.equal(reset.completedRecords.length, 0);
     assert.equal(reset.cloneTray.length, 0);
+    assert.equal(reset.campaignPermanentStock.length, 2);
+
+    // Welcome modal seen flag persists and clears cleanly
+    const welcomeStorage = createMemoryStorage();
+    assert.equal(hasSeenWelcomeModal(welcomeStorage), false);
+    assert.equal(markWelcomeModalSeen(welcomeStorage), true);
+    assert.equal(hasSeenWelcomeModal(welcomeStorage), true);
+    assert.equal(clearWelcomeModalSeen(welcomeStorage), true);
+    assert.equal(hasSeenWelcomeModal(welcomeStorage), false);
   });
 });

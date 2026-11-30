@@ -104,16 +104,40 @@ export function ContractCompleteModal({
             </div>
           ) : null}
 
-          {/* Explicit Clone Tray Sterilization Notice */}
-          <div className="modal-sterilize-notice" role="status">
+          {/* Clone Tray / Campaign Stock Archival Notice */}
+          <div
+            className={`modal-sterilize-notice${
+              !record.isEndless && !justFinishedFinalCampaign ? ' is-campaign-bank' : ''
+            }`}
+            role="status"
+          >
             <span className="sterilize-icon" aria-hidden="true">
-              [!]
+              {!record.isEndless && !justFinishedFinalCampaign ? '[★]' : '[!]'}
             </span>
-            <span>
-              <strong>STERILIZATION PROTOCOL COMPLETE:</strong> Workbench Clone Tray wiped for next
-              contract (<code>0</code> ephemeral cuttings carried over). Your completed cultivar
-              voucher remains permanently preserved in the <strong>Herbarium Codex</strong>.
-            </span>
+            {record.isEndless ? (
+              <span>
+                <strong>STERILIZATION PROTOCOL COMPLETE:</strong> Workbench Clone Tray wiped for next
+                contract (<code>0</code> ephemeral cuttings carried over). Your completed cultivar
+                voucher remains permanently preserved in the <strong>Herbarium Codex</strong>.
+              </span>
+            ) : justFinishedFinalCampaign ? (
+              <span>
+                <strong>CAMPAIGN COMPLETE:</strong> All 10 campaign cultivars are permanently
+                archived in the <strong>Herbarium Codex</strong>. Launching Endless Commissioning
+                switches to standalone procedural contracts with fresh randomized stock and an
+                ephemeral Clone Tray.
+              </span>
+            ) : (
+              <span>
+                <strong>CAMPAIGN STOCK UPDATED:</strong> Temporary working cuttings were cleared,
+                and{' '}
+                <strong>
+                  {variety ? `${variety.botanicalCode} (${variety.commonName})` : record.contractTitle}
+                </strong>{' '}
+                has been permanently added to your <strong>Campaign Clone Tray</strong> alongside
+                your original wild stock for future contracts.
+              </span>
+            )}
           </div>
         </div>
 

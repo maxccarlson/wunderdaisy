@@ -328,9 +328,10 @@ export function createSpecimen(params: {
   generation: number;
   origin: SpecimenOrigin;
   parentIds: [string, string] | null;
+  varietyId?: string;
 }): Specimen {
   const normalized = normalizeGenotype(params.genotype);
-  return {
+  const specimen: Specimen = {
     id: params.id,
     label: params.label,
     seed: params.seed >>> 0 || 1,
@@ -340,6 +341,10 @@ export function createSpecimen(params: {
     origin: params.origin,
     parentIds: params.parentIds ? [params.parentIds[0], params.parentIds[1]] : null,
   };
+  if (params.varietyId !== undefined) {
+    specimen.varietyId = params.varietyId;
+  }
+  return specimen;
 }
 
 /**

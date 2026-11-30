@@ -105,7 +105,9 @@ export function ContractBriefBar({
             </span>
           ) : confirmingSwitch ? (
             <div className="inline-confirm-group" role="alert">
-              <span className="inline-confirm-label">WIPE ACTIVE TRAY &amp; SWITCH?</span>
+              <span className="inline-confirm-label">
+                {isEndlessMode ? 'WIPE ACTIVE TRAY & SWITCH?' : 'WIPE WORKING CUTTINGS & SWITCH?'}
+              </span>
               <button
                 type="button"
                 className="retro-btn confirm-yes-btn"
@@ -143,6 +145,11 @@ export function ContractBriefBar({
         <div className="contract-note-box">
           <span className="note-box-tag">COMMISSION BRIEF:</span>{' '}
           <span className="note-box-text">{contract.brief}</span>
+          {contract.adaptedTargetNote ? (
+            <div className="adapted-spec-note" role="status">
+              <strong>ADAPTED SPEC:</strong> {contract.adaptedTargetNote}
+            </div>
+          ) : null}
         </div>
         <div className="contract-note-box correlation-box">
           <span className="note-box-tag correlation-tag">TRAIT–USE CORRELATION:</span>{' '}

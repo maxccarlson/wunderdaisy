@@ -3,6 +3,7 @@ import type { AppMode } from '../../state/gameState';
 export interface PortalHeaderProps {
   activeMode: AppMode;
   onSelectMode: (mode: AppMode) => void;
+  onOpenWelcome: () => void;
   contractNumber: number;
   totalCampaignContracts: number;
   isEndlessMode: boolean;
@@ -14,6 +15,7 @@ export interface PortalHeaderProps {
 export function PortalHeader({
   activeMode,
   onSelectMode,
+  onOpenWelcome,
   contractNumber,
   totalCampaignContracts,
   isEndlessMode,
@@ -74,13 +76,24 @@ export function PortalHeader({
         </button>
       </nav>
 
-      <div className="banner-badges">
-        <span className="banner-pill">
-          SPECIES: <strong>W. MIRABELLIA</strong>
-        </span>
-        <span className="banner-pill">
-          GENOME: <strong>5 LOCI (2n)</strong>
-        </span>
+      <div className="banner-right-cluster">
+        <button
+          type="button"
+          className="retro-btn banner-intro-btn"
+          onClick={onOpenWelcome}
+          title="Open Lab Orientation & How to Play"
+        >
+          [ ? INTRO ]
+        </button>
+
+        <div className="banner-badges">
+          <span className="banner-pill">
+            SPECIES: <strong>W. MIRABELLIA</strong>
+          </span>
+          <span className="banner-pill">
+            GENOME: <strong>5 LOCI (2n)</strong>
+          </span>
+        </div>
       </div>
     </header>
   );

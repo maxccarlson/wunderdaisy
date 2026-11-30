@@ -92,9 +92,11 @@ export function BreedingWorkbenchView({
         onOpenGuide={() => setGuideOpen(true)}
       />
 
-      {/* Ephemeral Vegetative Clone Tray */}
+      {/* Vegetative Clone Tray (Permanent Campaign Stock + Working Cuttings / Endless Ephemeral) */}
       <CloneTrayPanel
         clones={cloneTray}
+        permanentStock={state.campaignPermanentStock}
+        isEndlessMode={state.isEndlessMode}
         targetTraits={activeContract.targetTraits}
         activeSlotAId={slotA.id}
         activeSlotBId={slotB.id}

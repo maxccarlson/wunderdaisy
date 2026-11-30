@@ -49,6 +49,8 @@ export function formatOriginBadge(origin: SpecimenOrigin, generation: number): s
       return `SELFED · ${genLabel}`;
     case 'clone':
       return `CLONE · ${genLabel}`;
+    case 'cultivar':
+      return `CULTIVAR · ${genLabel}`;
   }
 }
 

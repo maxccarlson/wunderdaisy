@@ -14,6 +14,7 @@ import type { Specimen, TargetTraits } from '../genetics/types.ts';
 import {
   cloneGenotype,
   cloneSpecimen,
+  createSpecimen,
   crossPollinate,
   getLocusDefinition,
   getPhenotypeLabel,
@@ -22,10 +23,15 @@ import {
   TRAIT_KEYS,
 } from '../genetics/mendel.ts';
 import type { CrossMode } from '../genetics/punnett.ts';
-import type { VarietyUseCategory } from '../varieties/catalog.ts';
+import { getVarietyById, type VarietyUseCategory } from '../varieties/catalog.ts';
 import type { ContractDefinition } from '../contracts/types.ts';
 import { CAMPAIGN_CONTRACTS, generateEndlessContract } from '../contracts/campaign.ts';
-import { generateStartingPair } from '../contracts/generator.ts';
+import {
+  generateCampaignWildStockPair,
+  generateStartingPair,
+  resolveCampaignContractForPool,
+  selectRandomParentPair,
+} from '../contracts/generator.ts';
 
 export type AppMode = 'breeding' | 'explorer' | 'codex';
 
@@ -59,8 +65,14 @@ export interface GameState {
   slotA: Specimen;
   slotB: Specimen;
   offspring: Specimen | null;
-  /** Ephemeral vegetative stock cuttings — wiped to `[]` upon contract completion. */
+  /** Ephemeral vegetative working cuttings — wiped to `[]` upon contract completion. */
   cloneTray: Specimen[];
+  /**
+   * Permanent Campaign stock pool: always contains the 2 original wild stocks
+   * from Contract 1 plus every cultivar delivered in completed campaign contracts.
+   * Unused in Endless Freeplay.
+   */
+  campaignPermanentStock: Specimen[];
   pollinationCount: number;
   nextSpecimenSeq: number;
   nextCloneNumber: number;
@@ -100,7 +112,7 @@ function stepSeed(currentSeed: number, salt: string | number): number {
   return mixSeed(currentSeed >>> 0, salt) || 1;
 }
 
-function buildContractSession(
+function buildEndlessContractSession(
   contract: ContractDefinition,
   seed: number,
   salt: string
@@ -117,9 +129,28 @@ function buildContractSession(
   };
 }
 
+function buildSubsequentCampaignSession(
+  baseContract: ContractDefinition,
+  permanentStock: readonly Specimen[],
+  seed: number,
+  salt: string
+): { contract: ContractDefinition; slotA: Specimen; slotB: Specimen; nextSeed: number } {
+  const sessionSeed = stepSeed(seed, `${baseContract.id}:${salt}`);
+  const rng = new SeededRandom(sessionSeed);
+  const contract = resolveCampaignContractForPool(baseContract, permanentStock, rng);
+  const [slotA, slotB] = selectRandomParentPair(permanentStock, rng);
+  return {
+    contract,
+    slotA,
+    slotB,
+    nextSeed: stepSeed(sessionSeed, 'post-campaign-pair'),
+  };
+}
+
 /**
  * Creates a fresh initial GameState starting at Campaign Contract 1 with two
- * randomized, guaranteed-solvable starting specimens.
+ * wild-stock specimens of the default phenotype (`WD-PU-LG-BR-OV-TU`) carrying
+ * varying homozygous-dominant vs. heterozygous pairs across all 5 loci.
  */
 export function createInitialGameState(
   seed: number = DEFAULT_GAME_SEED,
@@ -127,11 +158,12 @@ export function createInitialGameState(
 ): GameState {
   const normalizedSeed = (seed >>> 0) || DEFAULT_GAME_SEED;
   const firstContract = CAMPAIGN_CONTRACTS[0];
-  const { slotA, slotB, nextSeed } = buildContractSession(
-    firstContract,
-    normalizedSeed,
-    'init'
-  );
+  const pairSeed = stepSeed(normalizedSeed, `${firstContract.id}:init`);
+  const rng = new SeededRandom(pairSeed);
+  const [wildStockA, wildStockB] = generateCampaignWildStockPair(rng, {
+    idPrefix: `campaign-wild-${pairSeed.toString(36).slice(0, 5)}`,
+  });
+  const nextSeed = stepSeed(pairSeed, 'post-wild-init');
 
   return {
     activeMode: initialMode,
@@ -140,10 +172,11 @@ export function createInitialGameState(
     isEndlessMode: false,
     endlessCompletedCount: 0,
     activeContract: firstContract,
-    slotA,
-    slotB,
+    slotA: copySpecimen(wildStockA),
+    slotB: copySpecimen(wildStockB),
     offspring: null,
     cloneTray: [],
+    campaignPermanentStock: [copySpecimen(wildStockA), copySpecimen(wildStockB)],
     pollinationCount: 0,
     nextSpecimenSeq: 1,
     nextCloneNumber: 1,
@@ -161,7 +194,12 @@ function resolveDeliveryCandidate(
   if (source === 'slotA') return state.slotA;
   if (source === 'slotB') return state.slotB;
   if (source === 'offspring') return state.offspring;
-  return state.cloneTray.find((clone) => clone.id === source.cloneId) ?? null;
+  const fromEphemeral = state.cloneTray.find((clone) => clone.id === source.cloneId);
+  if (fromEphemeral) return fromEphemeral;
+  if (!state.isEndlessMode) {
+    return state.campaignPermanentStock.find((clone) => clone.id === source.cloneId) ?? null;
+  }
+  return null;
 }
 
 function describeUnmatchedTraits(
@@ -285,7 +323,11 @@ export function gameStateReducer(state: GameState, action: GameAction): GameStat
         return state;
       }
 
-      const found = state.cloneTray.find((clone) => clone.id === action.cloneId);
+      const found =
+        state.cloneTray.find((clone) => clone.id === action.cloneId) ??
+        (!state.isEndlessMode
+          ? state.campaignPermanentStock.find((clone) => clone.id === action.cloneId)
+          : undefined);
       if (!found) {
         return {
           ...state,
@@ -364,11 +406,30 @@ export function gameStateReducer(state: GameState, action: GameAction): GameStat
       const finishedFinalCampaign =
         !state.isEndlessMode && state.campaignIndex >= CAMPAIGN_CONTRACTS.length - 1;
 
+      let nextCampaignPermanentStock = state.campaignPermanentStock;
+      if (!state.isEndlessMode) {
+        const variety = getVarietyById(state.activeContract.varietyId);
+        const bankedCultivar = createSpecimen({
+          id: `perm-cultivar-${state.activeContract.id}-${state.campaignPermanentStock.length + 1}`,
+          label: variety
+            ? variety.botanicalCode
+            : `CV-${String(state.activeContract.contractNumber).padStart(2, '0')}`,
+          seed: candidate.seed,
+          genotype: cloneGenotype(candidate.genotype),
+          generation: candidate.generation,
+          origin: 'cultivar',
+          parentIds: null,
+          varietyId: state.activeContract.varietyId,
+        });
+        nextCampaignPermanentStock = [...state.campaignPermanentStock, bankedCultivar];
+      }
+
       return {
         ...state,
         campaignCompleted: state.campaignCompleted || finishedFinalCampaign,
-        // Critical game rule: wipe ephemeral Clone Tray upon contract completion
+        // Working cuttings are wiped upon contract completion; campaign permanent stock persists
         cloneTray: [],
+        campaignPermanentStock: nextCampaignPermanentStock,
         nextCloneNumber: 1,
         completedRecords: [...state.completedRecords, record],
         pendingCompletion: record,
@@ -386,25 +447,48 @@ export function gameStateReducer(state: GameState, action: GameAction): GameStat
       let nextIsEndless = state.isEndlessMode;
       let nextEndlessCompleted = state.endlessCompletedCount;
       let nextContract: ContractDefinition;
+      let slotA: Specimen;
+      let slotB: Specimen;
+      let nextSeed: number;
 
       if (state.isEndlessMode) {
         nextEndlessCompleted += 1;
         nextContract = generateEndlessContract(nextEndlessCompleted + 1, state.rngSeed);
+        const session = buildEndlessContractSession(
+          nextContract,
+          state.rngSeed,
+          `advance-${state.completedRecords.length}`
+        );
+        slotA = session.slotA;
+        slotB = session.slotB;
+        nextSeed = session.nextSeed;
       } else if (state.campaignIndex + 1 < CAMPAIGN_CONTRACTS.length) {
         nextCampaignIndex += 1;
-        nextContract = CAMPAIGN_CONTRACTS[nextCampaignIndex];
+        const baseContract = CAMPAIGN_CONTRACTS[nextCampaignIndex];
+        const session = buildSubsequentCampaignSession(
+          baseContract,
+          state.campaignPermanentStock,
+          state.rngSeed,
+          `advance-${state.completedRecords.length}`
+        );
+        nextContract = session.contract;
+        slotA = session.slotA;
+        slotB = session.slotB;
+        nextSeed = session.nextSeed;
       } else {
         nextCampaignCompleted = true;
         nextCampaignIndex = CAMPAIGN_CONTRACTS.length;
         nextIsEndless = true;
         nextContract = generateEndlessContract(nextEndlessCompleted + 1, state.rngSeed);
+        const session = buildEndlessContractSession(
+          nextContract,
+          state.rngSeed,
+          `advance-${state.completedRecords.length}`
+        );
+        slotA = session.slotA;
+        slotB = session.slotB;
+        nextSeed = session.nextSeed;
       }
-
-      const { slotA, slotB, nextSeed } = buildContractSession(
-        nextContract,
-        state.rngSeed,
-        `advance-${state.completedRecords.length}`
-      );
 
       return {
         ...state,
@@ -434,15 +518,40 @@ export function gameStateReducer(state: GameState, action: GameAction): GameStat
         return state;
       }
 
-      const nextContract = action.enabled
-        ? generateEndlessContract(state.endlessCompletedCount + 1, state.rngSeed)
-        : CAMPAIGN_CONTRACTS[Math.min(state.campaignIndex, CAMPAIGN_CONTRACTS.length - 1)];
+      let nextContract: ContractDefinition;
+      let slotA: Specimen;
+      let slotB: Specimen;
+      let nextSeed: number;
 
-      const { slotA, slotB, nextSeed } = buildContractSession(
-        nextContract,
-        state.rngSeed,
-        `toggle-endless-${action.enabled ? 'on' : 'off'}`
-      );
+      if (action.enabled) {
+        nextContract = generateEndlessContract(state.endlessCompletedCount + 1, state.rngSeed);
+        const session = buildEndlessContractSession(
+          nextContract,
+          state.rngSeed,
+          'toggle-endless-on'
+        );
+        slotA = session.slotA;
+        slotB = session.slotB;
+        nextSeed = session.nextSeed;
+      } else if (state.campaignIndex === 0 && state.campaignPermanentStock.length >= 2) {
+        nextContract = CAMPAIGN_CONTRACTS[0];
+        slotA = copySpecimen(state.campaignPermanentStock[0]);
+        slotB = copySpecimen(state.campaignPermanentStock[1]);
+        nextSeed = stepSeed(state.rngSeed, 'toggle-endless-off-c1');
+      } else {
+        const baseContract =
+          CAMPAIGN_CONTRACTS[Math.min(state.campaignIndex, CAMPAIGN_CONTRACTS.length - 1)];
+        const session = buildSubsequentCampaignSession(
+          baseContract,
+          state.campaignPermanentStock,
+          state.rngSeed,
+          'toggle-endless-off'
+        );
+        nextContract = session.contract;
+        slotA = session.slotA;
+        slotB = session.slotB;
+        nextSeed = session.nextSeed;
+      }
 
       return {
         ...state,
