@@ -55,12 +55,27 @@ body,
 
 /* Main framed terminal shell */
 .retro-shell {
+  --font-scale: 1;
   display: flex;
   flex-direction: column;
   width: 100%;
   min-height: 100vh;
   padding: 8px;
   gap: 6px;
+  font-size: calc(11px * var(--font-scale));
+}
+
+.retro-shell[data-font-size='md'] {
+  --font-scale: 1.18;
+}
+
+.retro-shell[data-font-size='lg'] {
+  --font-scale: 1.36;
+}
+
+.retro-banner,
+.retro-footer {
+  --font-scale: 1;
 }
 
 .retro-footer {
@@ -88,6 +103,7 @@ body,
   border-right: 2px solid #061b24;
   border-bottom: 2px solid #061b24;
   color: #edf7f9;
+  font-size: 11px;
   flex-shrink: 0;
 }
 
@@ -209,14 +225,14 @@ body,
   border-right: 2px solid #59727d;
   border-bottom: 2px solid #59727d;
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 11px;
+  font-size: calc(11px * var(--font-scale, 1));
   color: var(--lcd-text);
   letter-spacing: 0.08em;
 }
 
 .lcd-label {
   color: var(--lcd-dim);
-  font-size: 10px;
+  font-size: calc(10px * var(--font-scale, 1));
 }
 
 .camera-bar {
@@ -228,7 +244,7 @@ body,
 
 .camera-bar-label {
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 10px;
+  font-size: calc(10px * var(--font-scale, 1));
   color: var(--text-muted);
   margin-right: 3px;
   letter-spacing: 0.05em;
@@ -238,7 +254,7 @@ body,
 .retro-btn {
   appearance: none;
   font-family: Verdana, Tahoma, Geneva, sans-serif;
-  font-size: 10px;
+  font-size: calc(10px * var(--font-scale, 1));
   font-weight: 700;
   letter-spacing: 0.03em;
   color: var(--text-main);
@@ -297,7 +313,7 @@ body,
   bottom: 7px;
   pointer-events: none;
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 9px;
+  font-size: calc(9px * var(--font-scale, 1));
   letter-spacing: 0.07em;
   color: rgba(45, 58, 52, 0.62);
   background: rgba(244, 243, 236, 0.72);
@@ -324,7 +340,7 @@ body,
   border-right: 1px solid var(--chrome-highlight);
   border-bottom: 1px solid var(--chrome-highlight);
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 10px;
+  font-size: calc(10px * var(--font-scale, 1));
   color: var(--text-main);
   white-space: nowrap;
 }
@@ -367,7 +383,7 @@ body,
   border-right: 1px solid #0d2e38;
   border-bottom: 1px solid #0d2e38;
   color: #f0f9fa;
-  font-size: 11px;
+  font-size: calc(11px * var(--font-scale, 1));
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -376,7 +392,7 @@ body,
 
 .panel-subbar-tag {
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 9px;
+  font-size: calc(9px * var(--font-scale, 1));
   color: #9bf5c4;
 }
 
@@ -412,7 +428,7 @@ body,
 
 .trait-name {
   font-weight: 700;
-  font-size: 11px;
+  font-size: calc(11px * var(--font-scale, 1));
   color: #0f3845;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -420,7 +436,7 @@ body,
 
 .trait-botanical {
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 9px;
+  font-size: calc(9px * var(--font-scale, 1));
   color: var(--text-muted);
 }
 
@@ -438,7 +454,7 @@ body,
   width: 100%;
   padding: 5px 7px;
   font-family: Verdana, Tahoma, Geneva, sans-serif;
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--font-scale, 1));
   font-weight: 700;
   text-align: left;
   color: #1c2c34;
@@ -495,7 +511,7 @@ body,
 
 .trait-note {
   margin: 5px 0 0;
-  font-size: 10px;
+  font-size: calc(10px * var(--font-scale, 1));
   color: var(--text-muted);
   font-style: italic;
 }
@@ -512,7 +528,7 @@ body,
 .reset-btn {
   width: 100%;
   padding: 7px 10px;
-  font-size: 11px;
+  font-size: calc(11px * var(--font-scale, 1));
   letter-spacing: 0.07em;
   background: linear-gradient(180deg, #f8efe0 0%, #e1cda8 100%);
   color: #36250c;
@@ -543,7 +559,7 @@ body,
   border-right: 2px solid #607a85;
   border-bottom: 2px solid #607a85;
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--font-scale, 1));
   line-height: 1.45;
   color: #9ed7d0;
 }
@@ -693,7 +709,7 @@ body,
   border-right: 1px solid #5a7782;
   border-bottom: 1px solid #5a7782;
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 10px;
+  font-size: calc(10px * var(--font-scale, 1));
   font-weight: 700;
   letter-spacing: 0.05em;
 }
@@ -703,14 +719,14 @@ body,
   background: #cfd9df;
   border: 1px solid #7d8e98;
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--font-scale, 1));
   color: #1f3540;
 }
 
 .use-category-pill {
   padding: 2px 6px;
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--font-scale, 1));
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -744,7 +760,7 @@ body,
 
 .contract-heading {
   margin: 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--font-scale, 1));
   font-weight: 700;
   color: #0d3340;
   letter-spacing: 0.03em;
@@ -752,7 +768,7 @@ body,
 
 .contract-cultivar-sub {
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 10px;
+  font-size: calc(10px * var(--font-scale, 1));
   font-weight: 400;
   color: var(--text-muted);
 }
@@ -774,18 +790,18 @@ body,
   border-left: 1px solid var(--chrome-shadow);
   border-right: 1px solid var(--chrome-highlight);
   border-bottom: 1px solid var(--chrome-highlight);
-  font-size: 10px;
+  font-size: calc(10px * var(--font-scale, 1));
 }
 
 .client-k {
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--font-scale, 1));
   color: var(--text-muted);
 }
 
 .client-org {
   color: var(--text-muted);
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--font-scale, 1));
 }
 
 .endless-locked-pill {
@@ -794,7 +810,7 @@ body,
   color: #84f7b8;
   border: 1px solid #398a6f;
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--font-scale, 1));
   font-weight: 700;
 }
 
@@ -809,7 +825,7 @@ body,
 
 .inline-confirm-label {
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--font-scale, 1));
   font-weight: 700;
   color: #5c3a04;
 }
@@ -833,7 +849,7 @@ body,
   border-left: 1px solid var(--chrome-shadow);
   border-right: 1px solid var(--chrome-highlight);
   border-bottom: 1px solid var(--chrome-highlight);
-  font-size: 10px;
+  font-size: calc(10px * var(--font-scale, 1));
   line-height: 1.32;
   color: #1c2d35;
 }
@@ -844,7 +860,7 @@ body,
 
 .note-box-tag {
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--font-scale, 1));
   font-weight: 700;
   color: #0e4a5a;
   letter-spacing: 0.03em;
@@ -870,7 +886,7 @@ body,
 
 .checklist-label {
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--font-scale, 1));
   font-weight: 700;
   color: #1a3b47;
   letter-spacing: 0.04em;
@@ -895,7 +911,7 @@ body,
   border-left: 1px solid #ffffff;
   border-right: 1px solid #6b7d87;
   border-bottom: 1px solid #6b7d87;
-  font-size: 10px;
+  font-size: calc(10px * var(--font-scale, 1));
 }
 
 .target-trait-pill.is-expressed {
@@ -921,7 +937,7 @@ body,
 
 .target-trait-name {
   color: var(--text-muted);
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--font-scale, 1));
 }
 
 .target-trait-val {
@@ -931,7 +947,7 @@ body,
 .target-dom-tag {
   padding: 0 4px;
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 9px;
+  font-size: calc(9px * var(--font-scale, 1));
   font-weight: 700;
   border: 1px solid rgba(0, 0, 0, 0.25);
 }
@@ -955,7 +971,7 @@ body,
 .slot-flag {
   padding: 0 3px;
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 8.5px;
+  font-size: calc(8.5px * var(--font-scale, 1));
   background: #c8d2d8;
   color: #5a6d77;
   border: 1px solid #8c9ca6;
@@ -978,7 +994,7 @@ body,
   color: var(--lcd-dim);
   border: 1px solid #4a6670;
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--font-scale, 1));
   font-weight: 700;
   white-space: nowrap;
 }
@@ -1011,7 +1027,7 @@ body,
   background: #fae4dc;
   border: 2px solid #963620;
   color: #4d1408;
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--font-scale, 1));
   flex-shrink: 0;
 }
 
@@ -1056,13 +1072,13 @@ body,
   background: rgba(6, 26, 34, 0.72);
   border: 1px solid #6cb4c0;
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--font-scale, 1));
   color: #ffffff;
 }
 
 .slot-origin-tag {
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 9px;
+  font-size: calc(9px * var(--font-scale, 1));
   color: #bfe8ee;
 }
 
@@ -1071,7 +1087,7 @@ body,
   background: #0c222a;
   border: 1px solid #4d7b87;
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 9px;
+  font-size: calc(9px * var(--font-scale, 1));
   font-weight: 700;
   color: #a9dce3;
   white-space: nowrap;
@@ -1091,7 +1107,7 @@ body,
 
 .compact-lcd {
   padding: 2px 6px;
-  font-size: 10px;
+  font-size: calc(10px * var(--font-scale, 1));
   gap: 5px;
 }
 
@@ -1112,7 +1128,7 @@ body,
 
 .compact-cam-btn {
   padding: 2px 6px;
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--font-scale, 1));
 }
 
 .compact-cam-btn:active,
@@ -1147,14 +1163,14 @@ body,
 }
 
 .poll-btn-main {
-  font-size: 10px;
+  font-size: calc(10px * var(--font-scale, 1));
   font-weight: 700;
   letter-spacing: 0.03em;
 }
 
 .poll-btn-sub {
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 8.5px;
+  font-size: calc(8.5px * var(--font-scale, 1));
   font-weight: 400;
   opacity: 0.85;
   text-transform: none;
@@ -1211,13 +1227,13 @@ body,
   border: 1px dashed #4aa888;
   border-radius: 50%;
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 16px;
+  font-size: calc(16px * var(--font-scale, 1));
   color: #7ef7b2;
 }
 
 .standby-title {
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--font-scale, 1));
   font-weight: 700;
   letter-spacing: 0.08em;
   color: #ffcf66;
@@ -1227,7 +1243,7 @@ body,
 .standby-sub {
   margin: 0;
   max-width: 310px;
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--font-scale, 1));
   line-height: 1.4;
   color: #9ec8cf;
 }
@@ -1243,7 +1259,7 @@ body,
   background: rgba(9, 54, 31, 0.9);
   border: 1px solid #6bfaa8;
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--font-scale, 1));
   font-weight: 700;
   color: #a6ffd0;
   pointer-events: none;
@@ -1257,7 +1273,7 @@ body,
   background: rgba(12, 31, 38, 0.78);
   border: 1px solid rgba(122, 162, 173, 0.6);
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 9px;
+  font-size: calc(9px * var(--font-scale, 1));
   color: #d6eef2;
   pointer-events: none;
 }
@@ -1284,7 +1300,7 @@ body,
   padding: 2px 5px;
   background: #edf2f5;
   border: 1px solid #c5d1d8;
-  font-size: 10px;
+  font-size: calc(10px * var(--font-scale, 1));
 }
 
 .locus-row.is-target-locus {
@@ -1327,7 +1343,7 @@ body,
 
 .locus-short-name {
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 9px;
+  font-size: calc(9px * var(--font-scale, 1));
   font-weight: 700;
   color: #35505c;
   letter-spacing: 0.03em;
@@ -1360,7 +1376,7 @@ body,
   gap: 4px;
   padding: 1px 5px;
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 10px;
+  font-size: calc(10px * var(--font-scale, 1));
   border: 1px solid rgba(0, 0, 0, 0.3);
   white-space: nowrap;
 }
@@ -1389,7 +1405,7 @@ body,
 }
 
 .zyg-tag {
-  font-size: 8px;
+  font-size: calc(8px * var(--font-scale, 1));
   opacity: 0.82;
 }
 
@@ -1475,7 +1491,7 @@ body,
 
 .clone-wipe-notice {
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 9px;
+  font-size: calc(9px * var(--font-scale, 1));
   color: #ffd479;
 }
 
@@ -1489,7 +1505,7 @@ body,
   border-left: 1px solid var(--chrome-shadow);
   border-right: 1px solid var(--chrome-highlight);
   border-bottom: 1px solid var(--chrome-highlight);
-  font-size: 10px;
+  font-size: calc(10px * var(--font-scale, 1));
   color: var(--text-muted);
 }
 
@@ -1513,8 +1529,8 @@ body,
   display: flex;
   flex-direction: column;
   gap: 4px;
-  min-width: 248px;
-  max-width: 280px;
+  min-width: calc(248px * var(--font-scale, 1));
+  max-width: calc(300px * var(--font-scale, 1));
   padding: 5px 6px;
   background: #edf2f5;
   border-top: 2px solid var(--chrome-highlight);
@@ -1546,7 +1562,7 @@ body,
 
 .clone-label {
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--font-scale, 1));
   color: #0d3240;
 }
 
@@ -1555,13 +1571,13 @@ body,
   background: #cfdbe2;
   border: 1px solid #869aa6;
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 9px;
+  font-size: calc(9px * var(--font-scale, 1));
   color: #2b4450;
 }
 
 .clone-discard-btn {
   padding: 0 5px;
-  font-size: 11px;
+  font-size: calc(11px * var(--font-scale, 1));
   line-height: 1.2;
 }
 
@@ -1575,7 +1591,7 @@ body,
 .mini-allele-pill {
   padding: 1px 4px;
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--font-scale, 1));
   font-weight: 700;
   border: 1px solid rgba(0, 0, 0, 0.25);
 }
@@ -1603,7 +1619,7 @@ body,
 .clone-pheno-code {
   margin-left: auto;
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 8.5px;
+  font-size: calc(8.5px * var(--font-scale, 1));
   color: var(--text-muted);
 }
 
@@ -1616,13 +1632,13 @@ body,
 .clone-load-btn {
   flex: 1;
   padding: 2px 5px;
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--font-scale, 1));
 }
 
 .clone-deliver-btn {
   flex: 1;
   padding: 2px 5px;
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--font-scale, 1));
 }
 
 /* Contract Complete Modal */
@@ -1676,14 +1692,14 @@ body,
 }
 
 .commendation-meta {
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--font-scale, 1));
   color: #163d4b;
   margin-bottom: 4px;
 }
 
 .commendation-quote {
   margin: 0;
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--font-scale, 1));
   font-style: italic;
   color: #0e242d;
 }
@@ -1705,13 +1721,13 @@ body,
 
 .modal-stat-cell .k {
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 9px;
+  font-size: calc(9px * var(--font-scale, 1));
   color: var(--lcd-dim);
 }
 
 .modal-stat-cell .v {
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 11px;
+  font-size: calc(11px * var(--font-scale, 1));
   font-weight: 700;
   color: var(--lcd-text);
 }
@@ -1740,17 +1756,17 @@ body,
   background: #0d2b36;
   color: #8ef5c0;
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--font-scale, 1));
   font-weight: 700;
 }
 
 .variety-cultivar-title {
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--font-scale, 1));
   color: #0f3628;
 }
 
 .variety-common-sub {
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--font-scale, 1));
   color: #2f5445;
 }
 
@@ -1765,13 +1781,13 @@ body,
   background: #124a30;
   color: #9effca;
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 9px;
+  font-size: calc(9px * var(--font-scale, 1));
   font-weight: 700;
 }
 
 .modal-variety-summary {
   margin: 0;
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--font-scale, 1));
   color: #1a3028;
 }
 
@@ -1779,7 +1795,7 @@ body,
   padding: 5px 7px;
   background: rgba(255, 255, 255, 0.62);
   border-left: 3px solid #226649;
-  font-size: 10px;
+  font-size: calc(10px * var(--font-scale, 1));
   color: #1f3b30;
 }
 
@@ -1790,7 +1806,7 @@ body,
   padding: 6px 8px;
   background: #fff3d9;
   border: 1px solid #9e7524;
-  font-size: 10px;
+  font-size: calc(10px * var(--font-scale, 1));
   color: #4a3205;
 }
 
@@ -1807,7 +1823,7 @@ body,
 
 .modal-proceed-btn {
   padding: 7px 14px;
-  font-size: 11px;
+  font-size: calc(11px * var(--font-scale, 1));
   background: linear-gradient(180deg, #278a55 0%, #145c36 100%);
   color: #ffffff;
   border-top-color: #8cffc1;
@@ -1842,7 +1858,7 @@ body,
 }
 
 .codex-archive-note {
-  font-size: 10px;
+  font-size: calc(10px * var(--font-scale, 1));
   color: #1f3540;
 }
 
@@ -1882,25 +1898,25 @@ body,
 
 .codex-card-title {
   margin: 2px 0 0;
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--font-scale, 1));
   color: #0e3542;
 }
 
 .codex-card-title.is-classified {
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--font-scale, 1));
   color: #4f636e;
 }
 
 .codex-card-common {
-  font-size: 10px;
+  font-size: calc(10px * var(--font-scale, 1));
   font-weight: 700;
   color: #295261;
 }
 
 .codex-card-summary {
   margin: 0;
-  font-size: 10px;
+  font-size: calc(10px * var(--font-scale, 1));
   color: #22353f;
 }
 
@@ -1909,7 +1925,7 @@ body,
   padding: 4px 6px;
   background: #e3ece7;
   border-left: 2px solid #2b6e50;
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--font-scale, 1));
   color: #1d3b2e;
 }
 
@@ -1922,7 +1938,7 @@ body,
   background: var(--lcd-bg);
   color: var(--lcd-text);
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 9px;
+  font-size: calc(9px * var(--font-scale, 1));
 }
 
 .codex-preview-footer {
@@ -2083,7 +2099,7 @@ body,
 .punnett-parents-note {
   margin-left: auto;
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 10px;
+  font-size: calc(10px * var(--font-scale, 1));
   color: var(--text-muted);
 }
 
@@ -2100,7 +2116,7 @@ body,
   padding: 4px 6px;
   text-align: left;
   font-family: Verdana, sans-serif;
-  font-size: 10px;
+  font-size: calc(10px * var(--font-scale, 1));
   color: var(--text-main);
   background: var(--chrome-panel);
   cursor: pointer;
@@ -2131,7 +2147,7 @@ body,
 
 .target-badge {
   font-style: normal;
-  font-size: 8.5px;
+  font-size: calc(8.5px * var(--font-scale, 1));
   font-weight: 700;
   padding: 0 4px;
   background: var(--accent-amber);
@@ -2141,7 +2157,7 @@ body,
 .punnett-locus-cross,
 .punnett-locus-prob {
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--font-scale, 1));
 }
 
 .punnett-detail {
@@ -2168,7 +2184,7 @@ body,
   background: var(--lcd-bg);
   color: var(--lcd-text);
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 12px;
+  font-size: calc(12px * var(--font-scale, 1));
   text-align: center;
 }
 
@@ -2177,7 +2193,7 @@ body,
 }
 
 .punnett-axis-note {
-  font-size: 8px;
+  font-size: calc(8px * var(--font-scale, 1));
   color: var(--text-muted);
   font-family: Verdana, sans-serif;
   font-weight: 400;
@@ -2187,7 +2203,7 @@ body,
   display: table-cell;
   padding: 6px 4px;
   text-align: center;
-  font-size: 10px;
+  font-size: calc(10px * var(--font-scale, 1));
   background: #e8eef1;
   border: 1px solid var(--chrome-shadow);
 }
@@ -2195,7 +2211,7 @@ body,
 .punnett-cell strong {
   display: block;
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 14px;
+  font-size: calc(14px * var(--font-scale, 1));
 }
 
 .punnett-cell.zyg-homozygous-dominant {
@@ -2227,19 +2243,19 @@ body,
   background: var(--lcd-bg);
   color: var(--lcd-text);
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 10px;
+  font-size: calc(10px * var(--font-scale, 1));
 }
 
 .punnett-ratios .k,
 .punnett-product-box .k {
   color: var(--lcd-dim);
   margin-right: 6px;
-  font-size: 9px;
+  font-size: calc(9px * var(--font-scale, 1));
 }
 
 .punnett-explanation {
   margin: 0;
-  font-size: 10px;
+  font-size: calc(10px * var(--font-scale, 1));
   color: var(--text-main);
 }
 
@@ -2255,7 +2271,7 @@ body,
   background: var(--lcd-bg);
   color: var(--lcd-text);
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--font-scale, 1));
 }
 
 .punnett-product-line strong {
@@ -2276,7 +2292,7 @@ body,
   flex-direction: column;
   gap: 1px;
   padding: 4px 6px;
-  font-size: 10px;
+  font-size: calc(10px * var(--font-scale, 1));
   background: #edf2f5;
   border-left: 3px solid var(--accent-teal);
 }
@@ -2295,7 +2311,7 @@ body,
 
 .punnett-summary,
 .punnett-best-note {
-  font-size: 10px;
+  font-size: calc(10px * var(--font-scale, 1));
   color: var(--text-muted);
 }
 
@@ -2309,12 +2325,12 @@ body,
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: 11px;
+  font-size: calc(11px * var(--font-scale, 1));
 }
 
 .guide-body h3 {
   margin: 0 0 2px;
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--font-scale, 1));
   color: #0e3542;
 }
 
@@ -2397,7 +2413,7 @@ body,
   padding: 3px 6px;
   text-align: left;
   font-family: Verdana, sans-serif;
-  font-size: 10px;
+  font-size: calc(10px * var(--font-scale, 1));
   color: var(--text-main);
   background: #edf2f5;
   cursor: pointer;
@@ -2438,14 +2454,14 @@ body,
 }
 
 .codex-section-label {
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--font-scale, 1));
   color: #295261;
 }
 
 .codex-applications {
   margin: 0;
   padding-left: 16px;
-  font-size: 10px;
+  font-size: calc(10px * var(--font-scale, 1));
   color: #22353f;
 }
 
@@ -2479,18 +2495,62 @@ body,
   white-space: nowrap;
 }
 
+.font-size-selector {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 2px;
+  padding: 2px;
+  background: rgba(6, 28, 38, 0.55);
+  border-top: 1px solid #071820;
+  border-left: 1px solid #071820;
+  border-right: 1px solid #448f9b;
+  border-bottom: 1px solid #448f9b;
+}
+
+.font-size-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 5px;
+  line-height: 1;
+  font-weight: 700;
+}
+
+.font-size-btn.size-sm {
+  font-size: 9px;
+}
+
+.font-size-btn.size-md {
+  font-size: 11px;
+}
+
+.font-size-btn.size-lg {
+  font-size: 13px;
+}
+
+.font-size-btn.is-active {
+  background: #145263;
+  color: #82f5b4;
+  border-top-color: #061b24;
+  border-left-color: #061b24;
+  border-right-color: #5bc2cf;
+  border-bottom-color: #5bc2cf;
+}
+
 .adapted-spec-note {
   margin-top: 5px;
   padding: 4px 6px;
   background: #fff6dc;
   border-left: 3px solid #c28212;
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--font-scale, 1));
   color: #4f3404;
 }
 
 .clone-persist-notice {
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 9px;
+  font-size: calc(9px * var(--font-scale, 1));
   color: #9effca;
   font-weight: 700;
 }
@@ -2516,14 +2576,14 @@ body,
 
 .clone-section-title {
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--font-scale, 1));
   font-weight: 700;
   color: #164454;
 }
 
 .clone-section-hint {
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 8.5px;
+  font-size: calc(8.5px * var(--font-scale, 1));
   color: #2f5c49;
 }
 
@@ -2546,7 +2606,7 @@ body,
 .clone-perm-tag {
   padding: 0 4px;
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 8.5px;
+  font-size: calc(8.5px * var(--font-scale, 1));
   font-weight: 700;
   max-width: 112px;
   overflow: hidden;
@@ -2583,7 +2643,7 @@ body,
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: 11px;
+  font-size: calc(11px * var(--font-scale, 1));
   line-height: 1.45;
   color: #122831;
 }
@@ -2607,7 +2667,7 @@ body,
 .welcome-section-k {
   margin-bottom: 4px;
   font-family: 'Lucida Console', 'Courier New', monospace;
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--font-scale, 1));
   font-weight: 700;
   letter-spacing: 0.04em;
   color: #164b5c;
@@ -2646,13 +2706,13 @@ body,
 }
 
 .welcome-mode-pill strong {
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--font-scale, 1));
   color: var(--lcd-text);
 }
 
 .welcome-mode-pill span {
   font-family: Verdana, sans-serif;
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--font-scale, 1));
   color: #b7d6de;
   line-height: 1.3;
 }
@@ -2665,7 +2725,7 @@ body,
 }
 
 .welcome-footer-hint {
-  font-size: 10px;
+  font-size: calc(10px * var(--font-scale, 1));
   color: var(--text-muted);
 }
 

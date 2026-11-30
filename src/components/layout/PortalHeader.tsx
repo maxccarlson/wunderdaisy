@@ -1,9 +1,22 @@
 import type { AppMode } from '../../state/gameState';
+import type { FontSizePreset } from '../../state/storage';
+
+const FONT_SIZE_OPTIONS: ReadonlyArray<{
+  id: FontSizePreset;
+  ariaLabel: string;
+  title: string;
+}> = [
+  { id: 'sm', ariaLabel: 'Default small text size', title: 'Text size: Default (Smallest)' },
+  { id: 'md', ariaLabel: 'Medium text size', title: 'Text size: Medium' },
+  { id: 'lg', ariaLabel: 'Large text size', title: 'Text size: Large' },
+];
 
 export interface PortalHeaderProps {
   activeMode: AppMode;
   onSelectMode: (mode: AppMode) => void;
   onOpenWelcome: () => void;
+  fontSize: FontSizePreset;
+  onSelectFontSize: (size: FontSizePreset) => void;
   contractNumber: number;
   totalCampaignContracts: number;
   isEndlessMode: boolean;
@@ -16,6 +29,8 @@ export function PortalHeader({
   activeMode,
   onSelectMode,
   onOpenWelcome,
+  fontSize,
+  onSelectFontSize,
   contractNumber,
   totalCampaignContracts,
   isEndlessMode,
@@ -77,6 +92,24 @@ export function PortalHeader({
       </nav>
 
       <div className="banner-right-cluster">
+        <div className="font-size-selector" role="group" aria-label="Text size">
+          {FONT_SIZE_OPTIONS.map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              className={`retro-btn font-size-btn size-${opt.id}${
+                fontSize === opt.id ? ' is-active' : ''
+              }`}
+              aria-pressed={fontSize === opt.id}
+              aria-label={opt.ariaLabel}
+              title={opt.title}
+              onClick={() => onSelectFontSize(opt.id)}
+            >
+              A
+            </button>
+          ))}
+        </div>
+
         <button
           type="button"
           className="retro-btn banner-intro-btn"

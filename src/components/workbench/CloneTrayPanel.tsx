@@ -13,6 +13,7 @@ import { getVarietyById } from '../../varieties/catalog';
 export interface CloneTrayPanelProps {
   clones: readonly Specimen[];
   permanentStock: readonly Specimen[];
+  endlessContractStock: readonly Specimen[];
   isEndlessMode: boolean;
   targetTraits: TargetTraits;
   activeSlotAId: string;
@@ -167,6 +168,7 @@ function CloneSpecimenCard({
 export function CloneTrayPanel({
   clones,
   permanentStock,
+  endlessContractStock,
   isEndlessMode,
   targetTraits,
   activeSlotAId,
@@ -177,44 +179,85 @@ export function CloneTrayPanel({
 }: CloneTrayPanelProps) {
   if (isEndlessMode) {
     return (
-      <section className="bevel-panel clone-tray-panel" aria-label="Ephemeral Clone Tray">
+      <section
+        className="bevel-panel clone-tray-panel"
+        aria-label="Endless Contract Wild Stock and Working Cuttings"
+      >
         <div className="panel-subbar clone-tray-subbar">
           <div className="clone-tray-title-group">
-            <span>CLONE TRAY // EPHEMERAL STOCK</span>
+            <span>CLONE TRAY // CONTRACT STOCK &amp; WORKING CUTTINGS</span>
             <span className="clone-wipe-notice">[WIPED ON CONTRACT COMPLETION]</span>
           </div>
           <span className="panel-subbar-tag">
-            CUTTINGS: {String(clones.length).padStart(2, '0')}
+            WILD STOCK: {String(endlessContractStock.length).padStart(2, '0')} &middot; CUTTINGS:{' '}
+            {String(clones.length).padStart(2, '0')}
           </span>
         </div>
 
-        {clones.length === 0 ? (
-          <div className="clone-tray-empty">
-            <span className="empty-tray-lamp" aria-hidden="true" />
-            <span>
-              NO CUTTINGS SAVED — Clone <strong>Slot A</strong>, <strong>Slot B</strong>, or{' '}
-              <strong>Offspring</strong> to store reusable vegetative stock (e.g., heterozygous{' '}
-              <code>Tt</code> carriers or partial recessive matches) and swap them into Parent Slot A
-              or B during this contract.
+        {/* Pinned Starting Wild Stock for the Active Endless Contract */}
+        {endlessContractStock.length > 0 ? (
+          <div className="clone-tray-section">
+            <div className="clone-section-header">
+              <span className="clone-section-title">
+                CONTRACT WILD STOCK (STARTING SPECIMENS FOR THIS CONTRACT)
+              </span>
+              <span className="clone-section-hint">
+                PINNED FOR THIS CONTRACT &mdash; LOAD INTO SLOT A OR B ANYTIME
+              </span>
+            </div>
+            <div className="clone-tray-list" role="list" aria-label="Contract wild stock">
+              {endlessContractStock.map((specimen) => (
+                <CloneSpecimenCard
+                  key={specimen.id}
+                  specimen={specimen}
+                  isPermanent={true}
+                  targetTraits={targetTraits}
+                  activeSlotAId={activeSlotAId}
+                  activeSlotBId={activeSlotBId}
+                  onLoadToSlot={onLoadToSlot}
+                  onDeliverClone={onDeliverClone}
+                  onDiscardClone={onDiscardClone}
+                />
+              ))}
+            </div>
+          </div>
+        ) : null}
+
+        {/* Ephemeral Mid-Contract Working Cuttings */}
+        <div className="clone-tray-section">
+          <div className="clone-section-header">
+            <span className="clone-section-title">WORKING CUTTINGS</span>
+            <span className="clone-section-hint is-ephemeral">
+              [TEMPORARY &mdash; CLEARED ON CONTRACT DELIVERY]
             </span>
           </div>
-        ) : (
-          <div className="clone-tray-list" role="list">
-            {clones.map((clone) => (
-              <CloneSpecimenCard
-                key={clone.id}
-                specimen={clone}
-                isPermanent={false}
-                targetTraits={targetTraits}
-                activeSlotAId={activeSlotAId}
-                activeSlotBId={activeSlotBId}
-                onLoadToSlot={onLoadToSlot}
-                onDeliverClone={onDeliverClone}
-                onDiscardClone={onDiscardClone}
-              />
-            ))}
-          </div>
-        )}
+          {clones.length === 0 ? (
+            <div className="clone-tray-empty">
+              <span className="empty-tray-lamp" aria-hidden="true" />
+              <span>
+                NO WORKING CUTTINGS SAVED — Clone promising <strong>Offspring</strong> (e.g.,
+                heterozygous <code>Tt</code> carriers or partial recessive matches) to swap into
+                Parent Slot A or B during this contract.
+              </span>
+            </div>
+          ) : (
+            <div className="clone-tray-list" role="list" aria-label="Working cuttings">
+              {clones.map((clone) => (
+                <CloneSpecimenCard
+                  key={clone.id}
+                  specimen={clone}
+                  isPermanent={false}
+                  targetTraits={targetTraits}
+                  activeSlotAId={activeSlotAId}
+                  activeSlotBId={activeSlotBId}
+                  onLoadToSlot={onLoadToSlot}
+                  onDeliverClone={onDeliverClone}
+                  onDiscardClone={onDiscardClone}
+                />
+              ))}
+            </div>
+          )}
+        </div>
       </section>
     );
   }

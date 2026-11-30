@@ -24,9 +24,11 @@ import {
   clearSavedGameState,
   clearWelcomeModalSeen,
   hasSeenWelcomeModal,
+  loadFontSizePreference,
   loadGameState,
   loadOrCreateGameState,
   markWelcomeModalSeen,
+  saveFontSizePreference,
   saveGameState,
   STORAGE_KEY,
   type StorageLike,
@@ -280,15 +282,43 @@ describe('Game State Reducer (src/state/gameState.ts)', () => {
     assert.equal(state.isEndlessMode, true);
     assert.equal(state.activeContract.isEndless, true);
     assert.equal(state.cloneTray.length, 0);
+    assert.equal(state.endlessContractStock.length, 2);
+    assert.equal(state.endlessContractStock[0].id, state.slotA.id);
+    assert.equal(state.endlessContractStock[1].id, state.slotB.id);
     assert.equal(
       verifyContractPairSolvable(state.activeContract, state.slotA, state.slotB).valid,
       true
     );
 
+    // Pollinate, clone offspring, overwrite Slot A, then verify wild stock A is still pinned & reloadable
+    const wildAId = state.endlessContractStock[0].id;
+    state = gameStateReducer(state, { type: 'POLLINATE', mode: 'cross' });
+    state = gameStateReducer(state, { type: 'CLONE_SPECIMEN', source: 'offspring' });
+    const offspringCloneId = state.cloneTray[0].id;
+    state = gameStateReducer(state, {
+      type: 'LOAD_CLONE_TO_SLOT',
+      cloneId: offspringCloneId,
+      targetSlot: 'slotA',
+    });
+    assert.equal(state.slotA.id, offspringCloneId);
+
+    // Cannot discard pinned endless wild stock
+    state = gameStateReducer(state, { type: 'DISCARD_CLONE', cloneId: wildAId });
+    assert.equal(state.endlessContractStock.length, 2);
+
+    // Can reload original wild stock A back into Slot A
+    state = gameStateReducer(state, {
+      type: 'LOAD_CLONE_TO_SLOT',
+      cloneId: wildAId,
+      targetSlot: 'slotA',
+    });
+    assert.equal(state.slotA.id, wildAId);
+
     // Return to unfinished Campaign Contract 1 — original wild stocks and permanent stock are preserved
     state = gameStateReducer(state, { type: 'TOGGLE_ENDLESS_MODE', enabled: false });
     assert.equal(state.isEndlessMode, false);
     assert.equal(state.activeContract.id, CAMPAIGN_CONTRACTS[0].id);
+    assert.equal(state.endlessContractStock.length, 0);
     assert.equal(state.campaignPermanentStock.length, 2);
     assert.equal(state.slotA.id, state.campaignPermanentStock[0].id);
     assert.equal(state.slotB.id, state.campaignPermanentStock[1].id);
@@ -384,12 +414,21 @@ describe('Game State Reducer (src/state/gameState.ts)', () => {
     });
     assert.ok(blockedLoad.lastError !== null);
 
-    // Completing an Endless contract must NOT modify campaignPermanentStock
+    // Completing an Endless contract must NOT modify campaignPermanentStock, and replaces endlessContractStock on advance
+    const prevEndlessWildIds = state.endlessContractStock.map((s) => s.id);
+    assert.equal(prevEndlessWildIds.length, 2);
     const endlessWinner = synthesizeMatchingSpecimen(state.activeContract, 99);
     state = { ...state, offspring: endlessWinner };
     state = gameStateReducer(state, { type: 'COMPLETE_CONTRACT', source: 'offspring' });
     assert.equal(state.campaignPermanentStock.length, permanentCountAfterCampaign);
     assert.equal(state.cloneTray.length, 0);
+    assert.equal(state.endlessContractStock.length, 0);
+
+    state = gameStateReducer(state, { type: 'ADVANCE_CONTRACT' });
+    assert.equal(state.endlessContractStock.length, 2);
+    assert.notEqual(state.endlessContractStock[0].id, prevEndlessWildIds[0]);
+    assert.equal(state.endlessContractStock[0].id, state.slotA.id);
+    assert.equal(state.endlessContractStock[1].id, state.slotB.id);
   });
 });
 
@@ -463,5 +502,14 @@ describe('LocalStorage Persistence (src/state/storage.ts)', () => {
     assert.equal(hasSeenWelcomeModal(welcomeStorage), true);
     assert.equal(clearWelcomeModalSeen(welcomeStorage), true);
     assert.equal(hasSeenWelcomeModal(welcomeStorage), false);
+
+    // Font size preference defaults to 'sm' (smallest) and persists 'md' / 'lg'
+    const fontStorage = createMemoryStorage();
+    assert.equal(loadFontSizePreference(fontStorage), 'sm');
+    assert.equal(saveFontSizePreference('md', fontStorage), true);
+    assert.equal(loadFontSizePreference(fontStorage), 'md');
+    assert.equal(saveFontSizePreference('lg', fontStorage), true);
+    assert.equal(loadFontSizePreference(fontStorage), 'lg');
+    assert.equal(loadFontSizePreference(null), 'sm');
   });
 });

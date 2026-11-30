@@ -20,9 +20,12 @@ import {
 import {
   clearSavedGameState,
   clearWelcomeModalSeen,
+  FontSizePreset,
   hasSeenWelcomeModal,
+  loadFontSizePreference,
   loadOrCreateGameState,
   markWelcomeModalSeen,
+  saveFontSizePreference,
   saveGameState,
 } from './state/storage';
 import { VARIETY_CATALOG } from './varieties/catalog';
@@ -109,6 +112,7 @@ export function App() {
     initialUrl.phenotype
   );
   const [explorerCamera, setExplorerCamera] = useState<CameraPreset>(initialUrl.camera);
+  const [fontSize, setFontSize] = useState<FontSizePreset>(() => loadFontSizePreference());
   const [welcomeOpen, setWelcomeOpen] = useState<boolean>(
     () =>
       !hasSeenWelcomeModal() &&
@@ -120,6 +124,10 @@ export function App() {
   useEffect(() => {
     saveGameState(gameState);
   }, [gameState]);
+
+  useEffect(() => {
+    saveFontSizePreference(fontSize);
+  }, [fontSize]);
 
   const handleCloseWelcome = useCallback(() => {
     markWelcomeModalSeen();
@@ -161,11 +169,13 @@ export function App() {
   );
 
   return (
-    <div className="retro-shell">
+    <div className="retro-shell" data-font-size={fontSize}>
       <PortalHeader
         activeMode={gameState.activeMode}
         onSelectMode={handleModeSelect}
         onOpenWelcome={handleOpenWelcome}
+        fontSize={fontSize}
+        onSelectFontSize={setFontSize}
         contractNumber={gameState.activeContract.contractNumber}
         totalCampaignContracts={CAMPAIGN_CONTRACTS.length}
         isEndlessMode={gameState.isEndlessMode}

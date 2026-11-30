@@ -73,6 +73,13 @@ export interface GameState {
    * Unused in Endless Freeplay.
    */
   campaignPermanentStock: Specimen[];
+  /**
+   * Pinned starting wild stocks for the active Endless contract (2 specimens).
+   * Remains available in the Clone Tray for the duration of the current contract
+   * so loading clones into parent slots never loses starting alleles; wiped on
+   * contract completion.
+   */
+  endlessContractStock: Specimen[];
   pollinationCount: number;
   nextSpecimenSeq: number;
   nextCloneNumber: number;
@@ -177,6 +184,7 @@ export function createInitialGameState(
     offspring: null,
     cloneTray: [],
     campaignPermanentStock: [copySpecimen(wildStockA), copySpecimen(wildStockB)],
+    endlessContractStock: [],
     pollinationCount: 0,
     nextSpecimenSeq: 1,
     nextCloneNumber: 1,
@@ -199,7 +207,7 @@ function resolveDeliveryCandidate(
   if (!state.isEndlessMode) {
     return state.campaignPermanentStock.find((clone) => clone.id === source.cloneId) ?? null;
   }
-  return null;
+  return state.endlessContractStock.find((clone) => clone.id === source.cloneId) ?? null;
 }
 
 function describeUnmatchedTraits(
@@ -327,7 +335,7 @@ export function gameStateReducer(state: GameState, action: GameAction): GameStat
         state.cloneTray.find((clone) => clone.id === action.cloneId) ??
         (!state.isEndlessMode
           ? state.campaignPermanentStock.find((clone) => clone.id === action.cloneId)
-          : undefined);
+          : state.endlessContractStock.find((clone) => clone.id === action.cloneId));
       if (!found) {
         return {
           ...state,
@@ -430,6 +438,7 @@ export function gameStateReducer(state: GameState, action: GameAction): GameStat
         // Working cuttings are wiped upon contract completion; campaign permanent stock persists
         cloneTray: [],
         campaignPermanentStock: nextCampaignPermanentStock,
+        endlessContractStock: state.isEndlessMode ? [] : state.endlessContractStock,
         nextCloneNumber: 1,
         completedRecords: [...state.completedRecords, record],
         pendingCompletion: record,
@@ -449,6 +458,7 @@ export function gameStateReducer(state: GameState, action: GameAction): GameStat
       let nextContract: ContractDefinition;
       let slotA: Specimen;
       let slotB: Specimen;
+      let nextEndlessContractStock: Specimen[] = [];
       let nextSeed: number;
 
       if (state.isEndlessMode) {
@@ -459,8 +469,9 @@ export function gameStateReducer(state: GameState, action: GameAction): GameStat
           state.rngSeed,
           `advance-${state.completedRecords.length}`
         );
-        slotA = session.slotA;
-        slotB = session.slotB;
+        slotA = copySpecimen(session.slotA);
+        slotB = copySpecimen(session.slotB);
+        nextEndlessContractStock = [copySpecimen(session.slotA), copySpecimen(session.slotB)];
         nextSeed = session.nextSeed;
       } else if (state.campaignIndex + 1 < CAMPAIGN_CONTRACTS.length) {
         nextCampaignIndex += 1;
@@ -485,8 +496,9 @@ export function gameStateReducer(state: GameState, action: GameAction): GameStat
           state.rngSeed,
           `advance-${state.completedRecords.length}`
         );
-        slotA = session.slotA;
-        slotB = session.slotB;
+        slotA = copySpecimen(session.slotA);
+        slotB = copySpecimen(session.slotB);
+        nextEndlessContractStock = [copySpecimen(session.slotA), copySpecimen(session.slotB)];
         nextSeed = session.nextSeed;
       }
 
@@ -501,6 +513,7 @@ export function gameStateReducer(state: GameState, action: GameAction): GameStat
         slotB,
         offspring: null,
         cloneTray: [],
+        endlessContractStock: nextEndlessContractStock,
         pollinationCount: 0,
         nextCloneNumber: 1,
         rngSeed: nextSeed,
@@ -521,6 +534,7 @@ export function gameStateReducer(state: GameState, action: GameAction): GameStat
       let nextContract: ContractDefinition;
       let slotA: Specimen;
       let slotB: Specimen;
+      let nextEndlessContractStock: Specimen[] = [];
       let nextSeed: number;
 
       if (action.enabled) {
@@ -530,8 +544,9 @@ export function gameStateReducer(state: GameState, action: GameAction): GameStat
           state.rngSeed,
           'toggle-endless-on'
         );
-        slotA = session.slotA;
-        slotB = session.slotB;
+        slotA = copySpecimen(session.slotA);
+        slotB = copySpecimen(session.slotB);
+        nextEndlessContractStock = [copySpecimen(session.slotA), copySpecimen(session.slotB)];
         nextSeed = session.nextSeed;
       } else if (state.campaignIndex === 0 && state.campaignPermanentStock.length >= 2) {
         nextContract = CAMPAIGN_CONTRACTS[0];
@@ -561,6 +576,7 @@ export function gameStateReducer(state: GameState, action: GameAction): GameStat
         slotB,
         offspring: null,
         cloneTray: [],
+        endlessContractStock: nextEndlessContractStock,
         pollinationCount: 0,
         nextCloneNumber: 1,
         rngSeed: nextSeed,

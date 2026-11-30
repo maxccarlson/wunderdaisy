@@ -15,6 +15,9 @@ import {
 export const STORAGE_KEY = 'wunderdaisy.save.v2';
 export const STORAGE_VERSION = 2;
 export const WELCOME_STORAGE_KEY = 'wunderdaisy.welcome.seen.v1';
+export const FONT_SIZE_STORAGE_KEY = 'wunderdaisy.fontsize.v1';
+
+export type FontSizePreset = 'sm' | 'md' | 'lg';
 
 export interface StorageLike {
   getItem(key: string): string | null;
@@ -110,6 +113,13 @@ function isValidGameState(value: unknown): value is GameState {
   ) {
     return false;
   }
+  if (
+    value.endlessContractStock !== undefined &&
+    (!Array.isArray(value.endlessContractStock) ||
+      !value.endlessContractStock.every(isValidSpecimen))
+  ) {
+    return false;
+  }
   if (!Array.isArray(value.completedRecords)) {
     return false;
   }
@@ -133,7 +143,15 @@ export function loadGameState(storage?: StorageLike | null): GameState | null {
     if (parsed.version !== STORAGE_VERSION) return null;
     if (!isValidGameState(parsed.state)) return null;
 
-    return parsed.state;
+    const state = parsed.state;
+    if (state.endlessContractStock === undefined) {
+      return {
+        ...state,
+        endlessContractStock: state.isEndlessMode ? [state.slotA, state.slotB] : [],
+      };
+    }
+
+    return state;
   } catch {
     return null;
   }
@@ -231,6 +249,42 @@ export function clearWelcomeModalSeen(storage?: StorageLike | null): boolean {
 
   try {
     target.removeItem(WELCOME_STORAGE_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Loads the persisted UI font-size preset (`'sm'` default, `'md'`, or `'lg'`).
+ */
+export function loadFontSizePreference(storage?: StorageLike | null): FontSizePreset {
+  const target = storage === undefined ? getDefaultStorage() : storage;
+  if (!target) return 'sm';
+
+  try {
+    const raw = target.getItem(FONT_SIZE_STORAGE_KEY);
+    if (raw === 'sm' || raw === 'md' || raw === 'lg') {
+      return raw;
+    }
+    return 'sm';
+  } catch {
+    return 'sm';
+  }
+}
+
+/**
+ * Persists the UI font-size preset in localStorage.
+ */
+export function saveFontSizePreference(
+  preset: FontSizePreset,
+  storage?: StorageLike | null
+): boolean {
+  const target = storage === undefined ? getDefaultStorage() : storage;
+  if (!target) return false;
+
+  try {
+    target.setItem(FONT_SIZE_STORAGE_KEY, preset);
     return true;
   } catch {
     return false;
